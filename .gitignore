@@ -1,0 +1,36 @@
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Databases and backups
+/data/
+/backups/
+*.db
+*.db-*
+*.db.*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Build output
+/.svelte-kit/
+/build/
+vite.config.*.timestamp-*
+
+# Test output
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+
+# Editor and OS
+.vscode/
+.DS_Store
+
+# Local Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md

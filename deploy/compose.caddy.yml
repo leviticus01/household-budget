@@ -1,0 +1,32 @@
+# Added to compose.yml when you use your own domain. Caddy provides HTTPS and is the only way in.
+services:
+  app:
+    ports: !reset []
+
+  caddy:
+    image: ${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}-caddy:${BUDGET_VERSION:-1}
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in .env}
+    ports:
+      # Only the server's own home network address. There is no fallback, so it can't open to everything.
+      - '${HOST_BIND:?Set HOST_BIND in .env}:${HOST_PORT:-443}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates. Losing them only means asking for new ones.
+      - caddy-data:/data
+      - caddy-config:/config
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy-data:
+  caddy-config:

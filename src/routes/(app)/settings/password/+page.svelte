@@ -1,0 +1,87 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { fromAction } from 'svelte/attachments';
+	import Field from '#lib/components/Field.svelte';
+	import { FormSave } from '#lib/components/form-save.svelte.ts';
+	import Notice from '#lib/components/Notice.svelte';
+	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import { cardClass, inputClass, primaryButtonClass } from '#lib/components/styles.ts';
+	import { pageTitle } from '#lib/page-title.ts';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+
+	let currentPassword = $state('');
+	let newPassword = $state('');
+	let repeatedPassword = $state('');
+
+	const save = new FormSave(
+		'Your password may not have been changed. Check your connection, then try again.',
+		() => {
+			currentPassword = '';
+			newPassword = '';
+			repeatedPassword = '';
+		}
+	);
+</script>
+
+<svelte:head>
+	<title>{pageTitle('Password')}</title>
+</svelte:head>
+
+<SettingsHeading title="Password" />
+<Notice result={save.problem ? { problem: save.problem } : form} />
+
+<form
+	method="POST"
+	class="{cardClass} flex flex-col gap-4 p-4"
+	{@attach fromAction(enhance, () => save.submit)}
+>
+	<!-- Tells password managers whose password this is -->
+	<input type="text" autocomplete="username" value={data.username} readonly hidden />
+	<Field label="Current password" error={form?.errors?.currentPassword}>
+		{#snippet control(attributes)}
+			<input
+				{...attributes}
+				type="password"
+				name="currentPassword"
+				bind:value={currentPassword}
+				required
+				autocomplete="current-password"
+				class={inputClass}
+			/>
+		{/snippet}
+	</Field>
+	<Field label="New password" error={form?.errors?.newPassword}>
+		{#snippet control(attributes)}
+			<input
+				{...attributes}
+				type="password"
+				name="newPassword"
+				bind:value={newPassword}
+				required
+				autocomplete="new-password"
+				class={inputClass}
+			/>
+		{/snippet}
+	</Field>
+	<Field label="New password again" error={form?.errors?.repeatedPassword}>
+		{#snippet control(attributes)}
+			<input
+				{...attributes}
+				type="password"
+				name="repeatedPassword"
+				bind:value={repeatedPassword}
+				required
+				autocomplete="new-password"
+				class={inputClass}
+			/>
+		{/snippet}
+	</Field>
+	<p class="text-sm text-stone-600 dark:text-stone-400">
+		At least 8 characters. Changing it signs you out everywhere except here.
+	</p>
+	<button disabled={save.submitting} class={primaryButtonClass}>
+		{save.submitting ? 'Changing…' : 'Change password'}
+	</button>
+</form>

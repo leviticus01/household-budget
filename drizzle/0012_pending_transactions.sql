@@ -1,0 +1,1 @@
+ALTER TABLE `transactions` ADD `pending` integer DEFAULT false NOT NULL CONSTRAINT "transactions_pending_check" CHECK("pending" in (0, 1));

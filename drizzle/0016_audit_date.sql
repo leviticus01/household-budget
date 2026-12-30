@@ -1,0 +1,1 @@
+ALTER TABLE `running_total_starts` ADD `audit_date` text CONSTRAINT "running_total_starts_audit_date_check" CHECK("audit_date" is date("audit_date"));

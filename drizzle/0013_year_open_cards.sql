@@ -1,0 +1,1 @@
+ALTER TABLE `year_sections` ADD `starts_open` integer DEFAULT true NOT NULL CONSTRAINT "year_sections_starts_open_check" CHECK("starts_open" in (0, 1));

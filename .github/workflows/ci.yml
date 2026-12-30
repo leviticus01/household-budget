@@ -1,0 +1,76 @@
+# Checks every change. The release workflow runs it too, before publishing anything.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: shellcheck -S warning deploy/*.sh tests/install/test.sh
+
+  end-to-end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same groups as in tests/e2e/run-groups.ts, each on its own computer
+        group: [phone, settings, audits, expected]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test
+        env:
+          E2E_GROUP: ${{ matrix.group }}
+
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [tailscale, caddy]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t budget-test:1 .
+      - if: matrix.way == 'caddy'
+        run: docker build -t budget-test-caddy:1 caddy
+      - run: sudo BUDGET_INSTALL_TEST=yes tests/install/test.sh ${{ matrix.way }}
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t household-budget .
+      - name: Start it as a server would, and wait until it is healthy
+        run: |
+          mkdir -p data/docker backups/docker
+          sudo chown 1000:1000 data/docker backups/docker
+          SESSION_SECRET="$(openssl rand -hex 32)" docker compose up -d --wait --wait-timeout 60
+      - if: failure()
+        run: docker logs household-budget-app-1

@@ -1,0 +1,15 @@
+# Nothing goes to Docker unless it is listed here, so .env, databases and backups never can
+*
+!package.json
+!package-lock.json
+!.npmrc
+!vite.config.ts
+!tsconfig.json
+!CHANGELOG.md
+!drizzle/
+!deploy/
+!scripts/
+!src/
+!static/
+**/.DS_Store
+**/*.test.ts

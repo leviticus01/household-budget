@@ -1,0 +1,1 @@
+ALTER TABLE `user_preferences` ADD `expense_figure` text DEFAULT 'left' NOT NULL;

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stands in for Tailscale, which needs an account. Something else already uses port 443 here.
+echo "$*" >>/tmp/tailscale-calls
+case "$*" in
+	'status --json') echo '{"BackendState":"Running","Self":{"DNSName":"box.example.ts.net."},"CertDomains":["box.example.ts.net"]}' ;;
+	'serve status --json') echo '{"TCP":{"443":{"HTTPS":true}}}' ;;
+esac

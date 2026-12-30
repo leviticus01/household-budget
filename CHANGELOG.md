@@ -1,0 +1,166 @@
+# Changelog
+
+What changed in each version, newest first. The running version is at the bottom of **Settings**.
+
+Versions follow [Semantic Versioning](https://semver.org), read this way for an app:
+
+- **Major:** updating needs something done by hand, such as changing a setting or converting data.
+- **Minor:** new features, including database changes that apply themselves.
+- **Patch:** bug fixes, and small changes that add no feature and don't change how anything works, such as moving a switch.
+
+Before 1.0.0, a minor version may also need something done by hand. It says so here if it does. 1.0.0 is the version that meets the definition of done in [architecture.md](architecture.md).
+
+**Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
+
+## 1.1.0 (2026-12-30)
+
+The first public version. Anyone can now install the app on their own Ubuntu server.
+
+### Added
+
+- An installer that sets up the app on a server and asks how to reach it: through Tailscale, or with your own domain. An update command backs up first, then installs the newest version.
+- Guides for setting up, using and looking after the app.
+
+### Changed
+
+- A new budget starts with a few common accounts and categories, and no amounts. Budgets that already exist stay as they are.
+
+## 1.0.1 (2026-12-30)
+
+Nothing in the app changes. This version tests updating the server in its new setup.
+
+## 1.0.0 (2026-12-29)
+
+The first complete version: everything planned for it is done, and the server backs up the budget every week.
+
+### Changed
+
+- The number on **To-Do** counts everything on the list: pending transactions and Reimbursable expenses not yet paid back, as well as expected transactions that are due.
+- While you type a description, suggestions that start with what you typed come first.
+- **Add** is in the middle of the bottom bar.
+
+### Fixed
+
+- On Android, the list of suggested descriptions could be see-through, with the form showing behind it. The app now draws the list itself, always under the field.
+
+## 0.14.0 (2026-12-26)
+
+**Changes the database** (migration `0018`).
+
+### Added
+
+- **Expected transactions**, in Settings: a shared list of what repeats, such as rent, subscriptions, insurance and paychecks. Each person switches it on or off for themselves, and it starts off.
+- While it is on, To-Do lists each one when its date arrives, to create, edit or discard. Month and Year show what is still expected in a lighter color on the bars, and where the running total and surplus should end. Real figures never change.
+- Adding a transaction that looks like an expected one asks whether it is.
+- The app can be put on a phone's home screen, where it is called Budget and has its own icon.
+
+### Changed
+
+- A category or account that an expected transaction uses can't be archived or deleted until that one is changed or deleted.
+- On phones without a home button, the bottom bar stays clear of the edge of the screen.
+
+## 0.13.0 (2026-12-26)
+
+**Changes the database** (migration `0017`).
+
+### Added
+
+- Someone who has entered transactions can now be deleted, on the server with `npm run user:delete`. They can't sign in any more, but everything they entered stays, no figure changes, and their name still shows on audits they saved.
+- A forgotten password can be replaced, on the server with `npm run user:password`.
+- For testing on the Mac, `npm run dev:load` loads a copy of a server backup, and the `npm run dev:user:` commands manage the users in it.
+
+### Changed
+
+- The last person who can sign in can't be deleted.
+
+## 0.12.0 (2026-12-25)
+
+### Added
+
+- The app now runs on the home server, at its own web address with an encrypted connection. It works on the home network, and anywhere else through the VPN. The Mac no longer has to be on.
+- The server backs up the budget every Sunday at 3:00.
+
+### Removed
+
+- Opening the real budget from the Mac with `npm run start:real`, and the unencrypted connection for phones that came with it.
+
+## 0.11.0 (2026-12-24)
+
+### Added
+
+- **Export CSV**, above the results of a search: downloads every transaction the search found, with its accounts and what it did to the running total.
+- A range of dates in Search, under **Dates, amounts and status**. It replaces the month, and choosing a month clears it.
+
+### Changed
+
+- **All**, on the Transactions page, is now called **Recent**. It lists the same transactions as before.
+
+## 0.10.0 (2026-12-24)
+
+### Added
+
+- Totals at the top of Budgets, in Settings: planned income, expenses, money set aside and what is left over, per month and per year.
+
+## 0.9.0 (2026-12-24)
+
+**Changes the database** (migrations `0015` and `0016`).
+
+### Added
+
+- Audits, in Settings: enter the real balances of your checking accounts and cards, add what is pending, and see whether the running total matches. If it doesn't, the audit suggests a new starting balance for the month, which you accept or decline. Saved audits are kept in a list.
+- An unfinished audit is kept when you leave the page, until you save or discard it, sign out, close the app, or 24 hours pass without a change.
+- What's new, in Settings: what changed in each version.
+
+### Changed
+
+- Transfers with external accounts change the running total. The surplus stays the same.
+- The warning triangle beside the starting balance says whether the balance was entered or changed by an audit, and on what day.
+- **Count Reimbursable** is now under Reimbursable, in the Other card.
+
+## 0.8.0 (2026-12-23)
+
+**Changes the database** (migrations `0013` and `0014`).
+
+### Added
+
+- Running total, at the top of the month's Overview: the money available, from a starting balance plus the surplus. The starting balance is entered once and carries from month to month. It can be corrected in any month, and a warning triangle shows when it differs from the one carried forward.
+- Display can choose which of the Year page's cards start open, as for the Month page.
+- The app runs in Docker on the Mac, as a test copy with its own data.
+
+### Changed
+
+- The Year to date card starts with the surplus.
+- On the transaction form, Money back, Reimbursed, Pending and the notes are behind **More**, beside Save, so saving needs no scrolling.
+
+### Removed
+
+- Opening and expected ending balances for accounts. Accounts show only money in and out. Balances entered before stay in the database, unused, and aren't copied to the running total.
+
+## 0.7.0 (2026-12-23)
+
+**Changes the database** (migrations `0009` to `0012`).
+
+### Added
+
+- Reimbursable counts in the surplus, on the Month and Year pages. A switch on the Month page leaves it out.
+- Transactions has three views: All, To-Do and Search. Search can also filter by amount, pending and reimbursed, and sort by date.
+- Any transaction can be marked pending.
+- The Year page shows the surplus to date and, in advanced mode, how much of the year has passed.
+- The Year page's cards can be rearranged.
+- "Show expenses as" in Display: $ left, $ spent or % used.
+- Each tab reopens where it was left. A double tap goes back to its start, such as the current month.
+- The version, at the bottom of Settings.
+
+### Changed
+
+- Advanced stats is now advanced mode. It also controls Rearrange and the Reimbursable switch.
+- The This month tab is now called Month.
+- The Year page leads with what is left of each budget. The percentage used is on the line below.
+
+### Fixed
+
+- A card payment starts with the card used last under To account, not From account.
+
+## 0.6.0 (2026-12-23)
+
+The first numbered version, with everything built before versions were kept: sign-in, transactions, the month and year pages, budgets, accounts and starting balances, settings, and backups by hand. It runs on the Mac, and on phones over the home Wi-Fi.

@@ -1,0 +1,69 @@
+{
+	"name": "household-budget",
+	"version": "1.1.0",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=26.15.1 <27"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"dev:load": "node scripts/dev-load.ts",
+		"dev:user:create": "DATA_DIR=./data/dev node --env-file-if-exists=.env scripts/user-create.ts",
+		"dev:user:list": "DATA_DIR=./data/dev node --env-file-if-exists=.env scripts/user-list.ts",
+		"dev:user:password": "DATA_DIR=./data/dev node --env-file-if-exists=.env scripts/user-password.ts",
+		"dev:user:delete": "DATA_DIR=./data/dev node --env-file-if-exists=.env scripts/user-delete.ts",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"lint": "svelte-kit sync && prettier --check . && eslint .",
+		"format": "prettier --write .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:e2e": "node tests/e2e/run-groups.ts",
+		"screenshots": "node tests/screenshots.ts",
+		"icons": "node scripts/icons.ts",
+		"db:generate": "drizzle-kit generate",
+		"user:create": "node --env-file-if-exists=.env scripts/user-create.ts",
+		"user:list": "node --env-file-if-exists=.env scripts/user-list.ts",
+		"user:password": "node --env-file-if-exists=.env scripts/user-password.ts",
+		"user:delete": "node --env-file-if-exists=.env scripts/user-delete.ts",
+		"backup": "scripts/backup.sh"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
+		"@eslint/js": "^10.0.1",
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/better-sqlite3": "^9.6.0",
+		"@types/node": "^26.6.12",
+		"drizzle-kit": "^0.31.11",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.1",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"tailwindcss": "^4.3.5",
+		"typescript": "~6.0.3",
+		"typescript-eslint": "^8.77.0",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	},
+	"dependencies": {
+		"@node-rs/argon2": "^2.2.2",
+		"better-sqlite3": "^13.2.0",
+		"drizzle-orm": "^0.45.4"
+	}
+}

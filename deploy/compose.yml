@@ -1,0 +1,51 @@
+# Runs the published app. install.sh puts this file on the server, and update.sh replaces it, so keep
+# your own changes out of it. Settings are in .env.
+name: household-budget
+
+services:
+  app:
+    image: ${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}:${BUDGET_VERSION:-1}
+    restart: unless-stopped
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      ORIGIN: ${ORIGIN:?Set ORIGIN in .env}
+      TZ: ${TZ:?Set TZ in .env}
+      # Where Tailscale or Caddy puts the visitor's address, for the sign-in limit. Both replace any that
+      # a visitor sends. Nothing else may lead to the app, or visitors could forge theirs.
+      ADDRESS_HEADER: X-Forwarded-For
+      # Finish within the 10 seconds Docker allows before it kills the app
+      SHUTDOWN_TIMEOUT: '5'
+    ports:
+      # Only this computer can connect; Tailscale passes visitors on. Never remove the address: without
+      # it, Docker opens the app to every network, past the firewall.
+      - '127.0.0.1:${APP_PORT:-3080}:3080'
+    volumes:
+      # The folders must exist, so a wrong path fails instead of starting an empty budget
+      - type: bind
+        source: ./data
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./backups
+        target: /backups
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3080/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,22 @@
+{
+	# Settings change only by editing files and restarting
+	admin off
+	# Port 80 isn't used, so there is nothing to redirect from
+	auto_https disable_redirects
+	servers {
+		# HTTP/3 needs a UDP port, which isn't published
+		protocols h1 h2
+	}
+}
+
+# Caddy replaces any X-Forwarded-For a visitor sends, and the app's sign-in limit relies on that.
+# A port in the address people use is published by Docker, so Caddy itself always listens on 443.
+{$SITE_ADDRESS} {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+		# Ask public DNS whether the proof has appeared, not the home router
+		resolvers 1.1.1.1
+	}
+	encode
+	reverse_proxy app:3080
+}

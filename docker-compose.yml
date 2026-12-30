@@ -1,0 +1,49 @@
+# Runs the image built from this code, for development. Servers use deploy/compose.yml.
+name: household-budget
+
+services:
+  app:
+    build: .
+    image: household-budget
+    restart: unless-stopped
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      ORIGIN: ${ORIGIN:-http://localhost:3080}
+      TZ: ${TZ:-America/Chicago}
+      # Finish within the 10 seconds Docker allows before it kills the app
+      SHUTDOWN_TIMEOUT: '5'
+    ports:
+      # Only this computer can connect. Without an address, Docker opens it to the whole network.
+      - '127.0.0.1:3080:3080'
+    volumes:
+      # Not DATA_DIR and BACKUP_DIR: those may be real data. Never point these at a
+      # database that something outside the container has open.
+      # The folders must exist, so a mistyped path fails instead of starting an empty budget.
+      - type: bind
+        source: ${DOCKER_DATA_DIR:-./data/docker}
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DOCKER_BACKUP_DIR:-./backups/docker}
+        target: /backups
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3080/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

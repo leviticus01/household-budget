@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/* Dark when the person chose it, or when they left it to a device that is dark */
+@custom-variant dark {
+	&:where([data-theme='dark'] *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: dark) {
+		&:where([data-theme='system'] *) {
+			@slot;
+		}
+	}
+}
+
+:root {
+	color-scheme: light dark;
+	/* Keeps whatever is scrolled to or focused clear of the header and bottom bar */
+	scroll-padding: calc(4rem + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom));
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
