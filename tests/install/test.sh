@@ -82,7 +82,13 @@ test_tailscale() {
 test_caddy() {
 	export BUDGET_DIR=/opt/household-budget-caddy
 	bind=$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')
-	echo "[[\"Choose 1 or 2\",\"2\"],[\"Web address\",\"https://Budget\"],[\"Web address\",\"budget.example.com\"],[\"home network address\",\"8.8.8.8\"],[\"home network address\",\"$bind\"],[\"token (hidden)\",\"too-short\"],[\"token (hidden)\",\"not-a-real-token-0123456789-0123456789-01\"],[\"Time zone\",\"\"],$PERSON,[\"every Sunday\",\"n\"]]" >"$WORK/a"
+	# Some of GitHub's computers already use port 443. The installer then asks for another.
+	port=443 port_answer='' site_origin=https://budget.example.com
+	if [[ -n $(ss -Hltn 'sport = :443') ]]; then
+		echo 'Port 443 is taken here, by:' && ss -Hltnp 'sport = :443'
+		port=8443 port_answer='["Which free port","8443"],' site_origin=https://budget.example.com:8443
+	fi
+	echo "[[\"Choose 1 or 2\",\"2\"],[\"Web address\",\"https://Budget\"],[\"Web address\",\"budget.example.com\"],[\"home network address\",\"8.8.8.8\"],[\"home network address\",\"$bind\"],$port_answer[\"token (hidden)\",\"too-short\"],[\"token (hidden)\",\"not-a-real-token-0123456789-0123456789-01\"],[\"Time zone\",\"\"],$PERSON,[\"every Sunday\",\"n\"]]" >"$WORK/a"
 	[[ -n $(timedatectl show -p Timezone --value 2>/dev/null) ]] || sed -i 's/"Time zone",""/"Time zone","Etc\/UTC"/' "$WORK/a"
 	check 'installs, and refuses a public address' python3 answer.py "$WORK/a" bash ../../deploy/install.sh
 	cd "$BUDGET_DIR"
@@ -91,12 +97,12 @@ test_caddy() {
 	sed -i '/^\ttls {/,/^\t}/c\	tls internal' Caddyfile
 	docker compose restart caddy >/dev/null 2>&1
 	site=(--connect-to "::$bind:")
-	for _ in {1..30}; do curl -kfs "${site[@]}" https://budget.example.com/healthz >/dev/null && break; sleep 1; done
-	check 'signs in through Caddy' same "$(login https://budget.example.com https://budget.example.com 'a long password' "${site[@]}")" 303
+	for _ in {1..30}; do curl -kfs "${site[@]}" "$site_origin/healthz" >/dev/null && break; sleep 1; done
+	check 'signs in through Caddy' same "$(login "$site_origin" "$site_origin" 'a long password' "${site[@]}")" 303
 	check 'has no other way in' same "$(ss -Hltn 'sport = :3080')" ''
-	check 'is only on the home network address' same "$(ss -Hltn 'sport = :443' | awk '{print $4}')" "$bind:443"
-	for i in 1 2 3 4 5; do login https://budget.example.com https://budget.example.com wrong "${site[@]}" -H "X-Forwarded-For: 10.9.9.$i" >/dev/null; done
-	check 'ignores a forged address' same "$(login https://budget.example.com https://budget.example.com 'a long password' "${site[@]}" -H 'X-Forwarded-For: 10.9.9.9')" 429
+	check 'is only on the home network address' same "$(ss -Hltn "sport = :$port" | awk '{print $4}')" "$bind:$port"
+	for i in 1 2 3 4 5; do login "$site_origin" "$site_origin" wrong "${site[@]}" -H "X-Forwarded-For: 10.9.9.$i" >/dev/null; done
+	check 'ignores a forged address' same "$(login "$site_origin" "$site_origin" 'a long password' "${site[@]}" -H 'X-Forwarded-For: 10.9.9.9')" 429
 	docker compose down -v >/dev/null 2>&1
 }
 
