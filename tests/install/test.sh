@@ -88,7 +88,7 @@ test_caddy() {
 		echo 'Port 443 is taken here, by:' && ss -Hltnp 'sport = :443'
 		port=8443 port_answer='["Which free port","8443"],' site_origin=https://budget.example.com:8443
 	fi
-	echo "[[\"Choose 1 or 2\",\"2\"],[\"Web address\",\"https://Budget\"],[\"Web address\",\"budget.example.com\"],[\"home network address\",\"8.8.8.8\"],[\"home network address\",\"$bind\"],$port_answer[\"token (hidden)\",\"too-short\"],[\"token (hidden)\",\"not-a-real-token-0123456789-0123456789-01\"],[\"Time zone\",\"\"],$PERSON,[\"every Sunday\",\"n\"]]" >"$WORK/a"
+	echo "[[\"Choose 1 or 2\",\"2\"],[\"Web address\",\"https://Budget\"],[\"Web address\",\"budget.example.com\"],[\"home network address\",\"8.8.8.8\"],[\"home network address\",\"$bind\"],${port_answer}[\"token (hidden)\",\"too-short\"],[\"token (hidden)\",\"not-a-real-token-0123456789-0123456789-01\"],[\"Time zone\",\"\"],$PERSON,[\"every Sunday\",\"n\"]]" >"$WORK/a"
 	[[ -n $(timedatectl show -p Timezone --value 2>/dev/null) ]] || sed -i 's/"Time zone",""/"Time zone","Etc\/UTC"/' "$WORK/a"
 	check 'installs, and refuses a public address' python3 answer.py "$WORK/a" bash ../../deploy/install.sh
 	cd "$BUDGET_DIR"
