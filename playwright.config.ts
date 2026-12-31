@@ -20,7 +20,10 @@ const config = defineConfig({
 	forbidOnly: !!process.env.CI,
 	// Tests share one database but not each other's data, so they can run side by side
 	fullyParallel: true,
-	workers: 4,
+	// GitHub's computers have as few as 2 processors, where more browsers at once only slow each other
+	// down, and the accessibility checks take about 10 times as long as on a Mac
+	workers: process.env.CI ? 2 : 4,
+	timeout: process.env.CI ? 90_000 : 30_000,
 	use: { baseURL, trace: 'retain-on-failure' },
 	projects: [
 		{ name: 'create users', testMatch: 'users.setup.ts' },
