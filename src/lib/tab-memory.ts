@@ -5,6 +5,8 @@
 const TABS = {
 	'/month': ['month'],
 	'/year': ['year'],
+	/** Month and Year together, on desktop. */
+	'/overview': ['month', 'year'],
 	'/transactions': [
 		'view',
 		'since',

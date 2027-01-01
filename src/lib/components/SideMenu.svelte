@@ -20,8 +20,7 @@
 			title: 'Budget',
 			id: 'menu-budget',
 			items: [
-				{ name: 'Month', path: '/month' },
-				{ name: 'Year', path: '/year' },
+				{ name: 'Overview', path: '/overview' },
 				{ name: 'Transactions', path: '/transactions' },
 				{ name: 'Audits', path: resolve('/(app)/menu/audits') },
 				{ name: 'Expected Transactions', path: resolve('/(app)/menu/expected') }

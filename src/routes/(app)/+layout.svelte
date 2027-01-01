@@ -4,9 +4,17 @@
 	import SideMenu from '#lib/components/SideMenu.svelte';
 	import { Places } from '#lib/components/tab-places.svelte.ts';
 	import SidePanelView from '#lib/components/SidePanelView.svelte';
-	import { isPlainClick, provideSidePanel, SidePanel } from '#lib/components/side-panel.svelte.ts';
+	import {
+		isAddShortcut,
+		isPlainClick,
+		provideSidePanel,
+		SidePanel
+	} from '#lib/components/side-panel.svelte.ts';
 	import { provideWideWindow, WideWindow } from '#lib/components/wide-window.svelte.ts';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { counterpart } from '#lib/wide.ts';
 	import { forgetDraft } from '#lib/audit-draft.ts';
 	import { forgetPlaces } from '#lib/tab-memory.ts';
 	import { APP_NAME } from '#lib/page-title.ts';
@@ -15,12 +23,31 @@
 	let { data, children }: LayoutProps = $props();
 
 	const places = new Places();
-	provideWideWindow(new WideWindow(() => data.wasWide));
+	const wide = new WideWindow(() => data.wasWide);
+	provideWideWindow(wide);
 	const panel = new SidePanel();
 	provideSidePanel(panel);
 
 	/** Tables use the whole window. Other pages are easier to read when they are narrower. */
-	const isFullWidth = $derived(page.route.id === '/(app)/transactions');
+	const isFullWidth = $derived(
+		page.route.id === '/(app)/transactions' || page.route.id === '/(app)/overview'
+	);
+
+	// The server does this too, once the cookie is there. This is for a browser's first visit, and for
+	// a window whose width changes.
+	let hasStarted = $state(false);
+	onMount(() => (hasStarted = true));
+	$effect(() => {
+		const place = hasStarted ? counterpart(page.url, wide.isWide) : null;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the app is always at the root
+		if (place) void goto(place, { replace: true });
+	});
+
+	function onkeydown(event: KeyboardEvent) {
+		if (!wide.isWide || !isAddShortcut(event)) return;
+		event.preventDefault();
+		void panel.add();
+	}
 
 	function forgetEverything() {
 		forgetPlaces();
@@ -33,6 +60,8 @@
 	});
 </script>
 
+<svelte:window {onkeydown} />
+
 <header
 	class="sticky top-0 z-10 border-b border-stone-200 bg-white pt-[env(safe-area-inset-top)] dark:border-stone-800 dark:bg-stone-900"
 >
@@ -42,6 +71,8 @@
 		<div class="hidden lg:block">
 			<a
 				href={resolve('/(app)/transactions/new')}
+				aria-keyshortcuts="Shift+N"
+				title="Shift+N"
 				onclick={(event) => {
 					if (!isPlainClick(event)) return;
 					event.preventDefault();

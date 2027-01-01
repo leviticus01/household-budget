@@ -42,7 +42,7 @@ src/
     components/    Shared UI, and the form submit handling
   routes/
     login/
-    (app)/         Signed-in pages: month, transactions, year, settings
+    (app)/         Signed-in pages: month, year, overview (both, on desktop), transactions, menu
     export/        CSV download
     healthz/
   hooks.server.ts  Session check for every route except login, healthz and static assets
@@ -241,7 +241,17 @@ Known effect of day-based proration: large bills paid on the 1st, such as rent, 
 
 **Desktop layout:** decided by the owner on 2027-01-01, for 2.0.0. It applies to windows from 1024 px wide; anything narrower keeps the phone layout. The header has Add on the left, the app's name in the middle, and the person's name and Sign out on the right. A menu stays along the left side in three sections, Budget, Manage and Settings, with the version, the guide and What's new below them. An item reopens where it was left, and choosing the one already open goes to its start.
 
-Transactions are added and edited in a panel on the right, decided by the owner on 2027-01-01. Add opens it over any screen, which stays where it is and shows the new figures after a save. The panel stays open, with what was typed, when the page changes. It asks before dropping changes, and asks there whether a new transaction is an expected one or paid back an expense. Save and add another keeps the date and account. There is no shortcut key to open it, because a single letter would get in the way of speech input. **[DEFAULT]**
+**Overview (`/overview`)** takes the place of Month and Year on desktop, decided by the owner on 2027-01-01. Those addresses lead to it in a wide window, and it leads back to them in a narrow one. The home screen setting follows that.
+
+- One month picker sets everything. The year's figures are always the year to date, whichever month is shown.
+- On top: the running total, where the starting balance is edited, the month's surplus, the year's surplus to date with its status, and how much of the year has passed.
+- One table has each category once, with its month and its year side by side, in the order Expenses, Set aside, Total spending, Income, Not counted. A figure opens its transactions. A category opens to its 12 months.
+- Beside the table, or below it in a smaller window: the pie chart, the year chart and the accounts. Under it: a summary of the 12 months.
+- Expected figures have a column of their own while the person's switch is on.
+- The layout is fixed. Only categories can be rearranged, in the order the phone uses too.
+- Charts, Additional stats, Rearrange and Count Reimbursable apply to it. "Show expenses as" and which cards start open don't, because it always shows everything.
+
+Transactions are added and edited in a panel on the right, decided by the owner on 2027-01-01. Add opens it over any screen, which stays where it is and shows the new figures after a save. The panel stays open, with what was typed, when the page changes. It asks before dropping changes, and asks there whether a new transaction is an expected one or paid back an expense. Save and add another keeps the date and account. Shift+N opens it too, chosen by the owner on 2027-01-01, except while typing in a field. It can't be switched off or changed, which WCAG 2.1.4 asks of shortcuts made of a letter, so it could go off by accident for someone who uses speech input.
 
 A cookie, `wide`, says whether the browser's window last had the desktop layout, so that the server can build the right one. A browser's first visit may show the phone layout for a moment.
 

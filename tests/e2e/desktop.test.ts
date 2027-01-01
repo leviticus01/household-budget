@@ -15,7 +15,7 @@ test('the menu stays on the left, and the phone’s bar is gone', async ({ page 
 	for (const title of ['Budget', 'Manage', 'Settings']) {
 		await expect(menu(page).getByRole('list', { name: title })).toBeVisible();
 	}
-	await expect(menu(page).getByRole('link', { name: 'Month' })).toHaveAttribute(
+	await expect(menu(page).getByRole('link', { name: 'Overview' })).toHaveAttribute(
 		'aria-current',
 		'page'
 	);
@@ -35,7 +35,7 @@ test('the menu stays on the left, and the phone’s bar is gone', async ({ page 
 	await page.mouse.move(900, 500);
 	await page.mouse.wheel(0, 3000);
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
-	await expect(menu(page).getByRole('link', { name: 'Month' })).toBeInViewport();
+	await expect(menu(page).getByRole('link', { name: 'Overview' })).toBeInViewport();
 	await expect(menu(page).getByRole('link', { name: 'Guide' })).toBeInViewport();
 });
 
@@ -52,14 +52,14 @@ test('the header has Add on the left and signing out on the right', async ({ pag
 
 test('the menu reopens a page where it was left, and then starts it again', async ({ page }) => {
 	await signIn(page, max);
-	await page.goto('/month?month=2035-03');
+	await page.goto('/overview?month=2035-03');
 	await page.waitForLoadState('networkidle');
 	await menu(page).getByRole('link', { name: 'Transactions', exact: true }).click();
 	await expect(page).toHaveURL('/transactions');
-	await menu(page).getByRole('link', { name: 'Month' }).click();
-	await expect(page).toHaveURL('/month?month=2035-03');
-	await menu(page).getByRole('link', { name: 'Month' }).click();
-	await expect(page).toHaveURL('/month');
+	await menu(page).getByRole('link', { name: 'Overview' }).click();
+	await expect(page).toHaveURL('/overview?month=2035-03');
+	await menu(page).getByRole('link', { name: 'Overview' }).click();
+	await expect(page).toHaveURL('/overview');
 });
 
 test('a window narrower than 1024 px gets the phone layout', async ({ page }) => {
@@ -97,7 +97,7 @@ const press = (page: Page, name: string) =>
 
 test('adding keeps the page and its place, and can go on to another', async ({ page }) => {
 	await signIn(page, max);
-	await page.goto('/year?year=2034');
+	await page.goto('/overview?month=2034-02');
 	await openAdd(page);
 	await press(page, 'Save');
 	// The browser asks for what is missing
@@ -123,14 +123,14 @@ test('adding keeps the page and its place, and can go on to another', async ({ p
 	await press(page, 'Save');
 	await expect(panel(page)).toBeHidden();
 	// Still on the same page, with both in its figures
-	await expect(page).toHaveURL('/year?year=2034');
+	await expect(page).toHaveURL('/overview?month=2034-02');
 	await expect(page.getByRole('main')).toContainText('$20');
 	await expect(page.getByRole('link', { name: 'Add transaction' })).toBeFocused();
 });
 
 test('a refused save says why and keeps what was typed', async ({ page }) => {
 	await signIn(page, max);
-	await page.goto('/month?month=2034-03');
+	await page.goto('/overview?month=2034-03');
 	await openAdd(page);
 	await fillIn(page, {
 		amount: 'twelve',
@@ -143,7 +143,7 @@ test('a refused save says why and keeps what was typed', async ({ page }) => {
 	await expect(panel(page)).toContainText('Enter an amount such as 12.50');
 	await expect(field(page, 'Amount')).toBeFocused();
 	await expect(field(page, 'Description')).toHaveValue('Not a number');
-	await expect(page).toHaveURL('/month?month=2034-03');
+	await expect(page).toHaveURL('/overview?month=2034-03');
 
 	await page.route('**/transactions/new', (route) => route.abort());
 	await fillIn(page, { amount: '12' });
@@ -357,6 +357,14 @@ test('expected transactions are changed and matched in the panel', async ({ page
 	await panel(page).getByRole('button', { name: 'Close' }).click();
 	await expect(waiting).toBeVisible();
 
+	// Overview has a column for it
+	await page.goto('/overview');
+	const categories = page.getByRole('region', { name: 'Categories' });
+	await expect(categories.getByRole('columnheader', { name: 'Expected' }).first()).toBeVisible();
+	await expect(line(page, 'Health')).toContainText('$43');
+	await checkOpenPage(page);
+	await page.goto('/transactions?view=todo');
+
 	// One that looks like it asks, and the next one can be typed meanwhile
 	await openAdd(page);
 	await fillIn(page, {
@@ -399,10 +407,168 @@ test('To-Do ticks in the table, and All keeps its filters meanwhile', async ({ p
 	await expect(tableRow(page, 'Table to do')).toBeVisible();
 });
 
+const line = (page: Page, name: string) =>
+	page
+		.getByRole('region', { name: 'Categories' })
+		.getByRole('row')
+		.filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+
+test('Overview takes the place of Month and Year, and gives it back', async ({ page }) => {
+	await signIn(page, max);
+	// The first visit has no cookie yet, so the phone's page comes first
+	await expect(page).toHaveURL('/overview');
+	await page.goto('/month?month=2034-08');
+	await expect(page).toHaveURL('/overview?month=2034-08');
+	await page.goto('/year?year=2034');
+	await expect(page).toHaveURL('/overview?year=2034');
+	await expect(page.getByRole('combobox', { name: 'Month', exact: true })).toHaveValue('2034-01');
+	await page.goto('/');
+	await expect(page).toHaveURL('/overview');
+
+	await page.goto('/overview?month=2034-08');
+	await page.waitForLoadState('networkidle');
+	await page.setViewportSize({ width: 800, height: 800 });
+	await expect(page).toHaveURL('/month?month=2034-08');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await expect(page).toHaveURL('/overview?month=2034-08');
+});
+
+test('Overview shows the month beside the year, and opens what is behind a figure', async ({
+	page
+}) => {
+	await signIn(page, max);
+	await page.goto('/overview?month=2033-08');
+	await openAdd(page);
+	const entry = { category: 'Food/Drink', account: 'Maple' };
+	for (const [amount, date, description] of [
+		['30', '2033-08-08', 'Overview August'],
+		['12', '2033-09-09', 'Overview September']
+	]) {
+		await fillIn(page, { ...entry, amount, date, description });
+		await press(page, 'Save and add another');
+		await expect(field(page, 'Amount')).toHaveValue('');
+	}
+	await panel(page).getByRole('button', { name: 'Close' }).click();
+
+	const food = line(page, 'Food/Drink');
+	await expect(food.getByRole('link', { name: 'Food/Drink in August 2033' })).toHaveText('$30');
+	await expect(line(page, 'Total spending')).toContainText('$30');
+	const summary = page.getByRole('region', { name: 'Monthly summary, 2033' });
+	await expect(summary.getByRole('row').filter({ hasText: 'August' })).toContainText('-$30');
+
+	// Its 12 months
+	await food.getByRole('button', { name: 'Food/Drink' }).click();
+	const months = page.getByRole('list', { name: 'Food/Drink in 2033, by month' });
+	await expect(months.getByRole('listitem')).toHaveCount(12);
+	await expect(months.getByRole('listitem').filter({ hasText: 'Sep' })).toContainText('$12');
+
+	// It stays open in another month
+	await page.getByRole('link', { name: 'Next month' }).click();
+	await expect(page).toHaveURL('/overview?month=2033-09');
+	await expect(months).toBeVisible();
+	await expect(food.getByRole('link', { name: 'Food/Drink in September 2033' })).toHaveText('$12');
+	await summary.getByRole('link', { name: 'August' }).click();
+	await expect(page).toHaveURL('/overview?month=2033-08');
+
+	await food.getByRole('link', { name: 'Food/Drink in August 2033' }).click();
+	await expect.poll(() => descriptions(page)).toEqual(['Overview August']);
+	await page.goBack();
+	// The year hasn't started, so nothing is to date yet, but its link covers all of it
+	await food.getByRole('link', { name: 'Food/Drink in 2033 to date' }).click();
+	await expect.poll(() => descriptions(page)).toEqual(['Overview September', 'Overview August']);
+});
+
+test('the starting balance and the Reimbursable switch work in Overview', async ({ page }) => {
+	await signIn(page, max);
+	await page.goto('/overview?month=2033-10');
+	await openAdd(page);
+	await fillIn(page, {
+		amount: '40',
+		date: '2033-10-10',
+		description: 'Overview ticket',
+		category: 'Reimbursable',
+		account: 'Northbank'
+	});
+	await press(page, 'Save');
+	const surplus = page.getByRole('region', { name: 'Month', exact: true });
+	await expect(surplus).toContainText('-$40');
+
+	const total = page.getByRole('region', { name: 'Running total' });
+	await total.getByRole('link', { name: 'Edit starting balance' }).click();
+	await total.getByRole('textbox', { name: 'Starting balance' }).fill('500');
+	await total.getByRole('button', { name: 'Save' }).click();
+	await expect(total.getByRole('status')).toContainText('$500');
+	await expect(page).toHaveURL(/\/overview\?month=2033-10/);
+	await expect(total).toContainText('$460');
+
+	const saved = page.waitForResponse((r) => r.request().method() === 'POST');
+	await page.getByRole('switch', { name: 'Count Reimbursable' }).click();
+	await saved;
+	await expect(total).toContainText('$500');
+	await expect(surplus).toContainText('$0');
+	await page.reload();
+	await expect(surplus).toContainText('$0');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('switch', { name: 'Count Reimbursable' }).click();
+	await expect(surplus).toContainText('-$40');
+
+	// Leaves no balance behind for other months
+	await total.getByRole('link', { name: 'Edit starting balance' }).click();
+	await total.getByRole('button', { name: 'Remove' }).click();
+	await expect(total).toContainText('Not set');
+});
+
+test('categories are rearranged in Overview, and nothing else is', async ({ page }) => {
+	await signIn(page, max);
+	await page.goto('/overview?month=2033-11');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('link', { name: 'Rearrange' }).click();
+	const list = page.getByRole('region', { name: 'Expenses', exact: true });
+	const names = async () =>
+		(await list.getByRole('listitem').allInnerTexts()).map((text) => text.trim());
+	const before = await names();
+	const saved = page.waitForResponse((r) => r.request().method() === 'POST');
+	await list.getByRole('button', { name: `Move ${before[1]}`, exact: true }).press('ArrowUp');
+	await saved;
+	const after = [before[1], before[0], ...before.slice(2)];
+	await expect.poll(names).toEqual(after);
+	await expect(page.getByRole('button', { name: /card$/ })).toHaveCount(0);
+	await page.getByRole('link', { name: 'Done' }).click();
+	const shown = page
+		.getByRole('region', { name: 'Categories' })
+		.getByRole('rowheader')
+		.getByRole('button');
+	await expect(shown.first()).toHaveText(before[1]);
+});
+
+test('Shift+N adds, but not while typing', async ({ page }) => {
+	await signIn(page, max);
+	await page.goto('/transactions');
+	await page.waitForLoadState('networkidle');
+	const search = page.getByRole('searchbox', { name: 'Description or notes' });
+	await search.focus();
+	await page.keyboard.press('Shift+N');
+	await expect(search).toHaveValue('N');
+	await expect(panel(page)).toBeHidden();
+	await search.blur();
+	await page.keyboard.press('n');
+	await expect(panel(page)).toBeHidden();
+	await page.keyboard.press('Shift+N');
+	await expect(field(page, 'Amount')).toBeFocused();
+
+	// Again while one is being typed returns to it, and never asks to drop it
+	await fillIn(page, { description: 'Kept' });
+	await page.getByRole('heading', { level: 1 }).click();
+	await page.keyboard.press('Shift+N');
+	await expect(field(page, 'Amount')).toBeFocused();
+	await expect(field(page, 'Description')).toHaveValue('Kept');
+});
+
 const SCREENS = [
-	'/month?month=2039-05',
-	'/month?month=2039-05&arrange=1',
-	'/year?year=2039',
+	'/overview',
+	'/overview?month=2034-05',
+	'/overview?month=2034-05&arrange=1',
+	'/overview?month=2034-05&start=1',
 	'/transactions/new',
 	'/transactions',
 	'/transactions?view=search&month=2039-05',

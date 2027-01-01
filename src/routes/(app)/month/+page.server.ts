@@ -7,15 +7,13 @@ import {
 	monthText,
 	parseDate,
 	parseMonth,
-	todayIn,
-	type YearMonth
+	todayIn
 } from '#lib/domain/dates.ts';
-import { formatCents } from '#lib/domain/money.ts';
 import { db } from '#lib/server/db/index.ts';
-import { readId, textField } from '#lib/server/form-data.ts';
-import { monthOptions } from '#lib/server/month-options.ts';
+import { textField } from '#lib/server/form-data.ts';
+import { monthActions } from '#lib/server/month-actions.ts';
+import { linkTo, monthOptions } from '#lib/server/month-options.ts';
 import { listAccountMonths } from '#lib/server/services/accounts.ts';
-import { orderCategories } from '#lib/server/services/categories.ts';
 import { getExpectedMonth } from '#lib/server/services/expected.ts';
 import { getMonthSummary, listYearsInUse } from '#lib/server/services/month.ts';
 import {
@@ -23,23 +21,14 @@ import {
 	listPageSections,
 	orderPageSections
 } from '#lib/server/services/page-sections.ts';
-import { getPreferences, saveCountReimbursable } from '#lib/server/services/preferences.ts';
-import {
-	getMonthStart,
-	removeMonthStart,
-	saveMonthStart
-} from '#lib/server/services/running-total.ts';
-import { readStartForm } from '#lib/server/start-form.ts';
+import { getPreferences } from '#lib/server/services/preferences.ts';
+import { getMonthStart } from '#lib/server/services/running-total.ts';
+import { overviewFor } from '#lib/server/wide.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/** The month as it appears in addresses, or null past the ends of the calendar. */
-function linkTo(period: YearMonth): string | null {
-	const text = monthText(period);
-	return parseMonth(text) && text;
-}
-
-export const load: PageServerLoad = ({ url, locals }) => {
+export const load: PageServerLoad = ({ url, locals, cookies }) => {
 	if (!locals.user) redirect(303, '/login');
+	overviewFor(url, cookies);
 	const today = todayIn(TZ);
 	const current = parseDate(today);
 	const period = parseMonth(url.searchParams.get('month') ?? '') ?? current;
@@ -74,52 +63,10 @@ export const load: PageServerLoad = ({ url, locals }) => {
 };
 
 export const actions = {
-	orderCategories: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, '/login');
-		const ids = textField(await request.formData(), 'order')
-			.split(' ')
-			.map(readId);
-		if (
-			!orderCategories(
-				db,
-				locals.user.id,
-				ids.filter((id) => id !== null)
-			)
-		) {
-			return fail(400, {});
-		}
-		return {};
-	},
+	...monthActions,
 	orderSections: async ({ request, locals }) => {
 		if (!locals.user) redirect(303, '/login');
 		const wanted = textField(await request.formData(), 'order').split(' ');
 		return orderPageSections(db, locals.user.id, wanted) ? {} : fail(400, {});
-	},
-	countReimbursable: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, '/login');
-		const form = await request.formData();
-		saveCountReimbursable(db, locals.user.id, form.has('countReimbursable'));
-		return {};
-	},
-	saveStart: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, '/login');
-		const { values, input } = readStartForm(await request.formData());
-		const result = saveMonthStart(db, input, locals.user.id);
-		if (!result.ok) return fail(400, { values, errors: result.errors });
-		return { message: `Saved ${describe(result.month, result.balanceCents)}.` };
-	},
-	removeStart: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, '/login');
-		const { month } = readStartForm(await request.formData()).input;
-		const removed = month && removeMonthStart(db, month);
-		if (!month || removed === null) {
-			return fail(404, { problem: 'That starting balance has already been removed.' });
-		}
-		// Says what it was, so a mistaken tap can be put right
-		return { message: `Removed ${describe(month, removed)}.` };
 	}
 } satisfies Actions;
-
-/** "the January 2027 starting balance: $500" */
-const describe = (month: YearMonth, balanceCents: number) =>
-	`the ${formatMonth(month)} starting balance: ${formatCents(balanceCents)}`;

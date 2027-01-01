@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
 	import type { StartFormValues } from '#lib/start-form.ts';
@@ -13,6 +12,8 @@
 		/** YYYY-MM */
 		month: string;
 		monthName: string;
+		/** The page to stay on, resolved. */
+		path: string;
 		initial: StartFormValues;
 		errors?: { month?: string; sizeCents?: string };
 		/** Whether there is an entered balance to remove. */
@@ -21,7 +22,7 @@
 		onSaved: () => void;
 	}
 
-	let { month, monthName, initial, errors, canRemove, onSaved }: Props = $props();
+	let { month, monthName, path, initial, errors, canRemove, onSaved }: Props = $props();
 
 	// The form keeps its own copy of the values, so a failed save or a refresh never undoes typing
 	const start = untrack(() => initial);
@@ -35,6 +36,7 @@
 	const problem = $derived(save.problem || errors?.month);
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -- the page resolves it -->
 <form
 	method="POST"
 	action="?month={month}&/saveStart#running-total"
@@ -75,11 +77,7 @@
 		<button disabled={save.submitting} class="{primaryButtonClass} flex-1">
 			{save.submitting ? 'Saving…' : 'Save'}
 		</button>
-		<a
-			href={resolve(`/(app)/month?month=${month}`)}
-			data-sveltekit-reset="false"
-			class={secondaryButtonClass}
-		>
+		<a href="{path}?month={month}" data-sveltekit-reset="false" class={secondaryButtonClass}>
 			Cancel
 		</a>
 		{#if canRemove}

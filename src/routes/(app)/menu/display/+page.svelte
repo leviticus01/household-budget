@@ -108,6 +108,9 @@
 			</select>
 		{/snippet}
 	</Field>
+	<p class="-mt-4 text-sm text-stone-600 dark:text-stone-400">
+		In a wide window, Month and Year both open Overview.
+	</p>
 	<Field label="Show expenses as">
 		{#snippet control(attributes)}
 			<select
@@ -123,6 +126,10 @@
 			</select>
 		{/snippet}
 	</Field>
+	<p class="-mt-4 text-sm text-stone-600 dark:text-stone-400">
+		This, and the cards that start open, are for the Month and Year pages. Overview, in a wide
+		window, always shows all of it.
+	</p>
 	{#snippet switchGroup(title: string, switches: Snippet)}
 		<fieldset class="border-t border-stone-200 pt-4 dark:border-stone-800">
 			<legend class="sr-only">{title}</legend>

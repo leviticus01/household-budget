@@ -8,13 +8,15 @@
 		/** Null at the ends of the calendar. */
 		previous: string | null;
 		next: string | null;
+		/** The page to stay on, resolved. */
+		path?: string;
 		years: { year: number; months: { value: string; label: string }[] }[];
 	}
 
-	let { applied, previous, next, years }: Props = $props();
+	let { applied, previous, next, years, path = resolve('/(app)/month') }: Props = $props();
 </script>
 
-<PeriodPicker unit="month" path={resolve('/(app)/month')} {applied} {previous} {next}>
+<PeriodPicker unit="month" {path} {applied} {previous} {next}>
 	{#each years as { year, months } (year)}
 		<optgroup label={String(year)}>
 			{#each months as { value, label } (value)}

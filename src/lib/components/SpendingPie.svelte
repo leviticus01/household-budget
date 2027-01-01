@@ -9,9 +9,11 @@
 		/** Whether a category had more money back than spent, which a pie can't show. */
 		hasRefunds: boolean;
 		hrefOf: (category: Category) => string;
+		/** Keeps the list under the pie, however wide the window is. */
+		isNarrow?: boolean;
 	}
 
-	let { slices, hasRefunds, hrefOf }: Props = $props();
+	let { slices, hasRefunds, hrefOf, isNarrow = false }: Props = $props();
 
 	// In this order, neighbours stay distinct for colour-blind readers on both backgrounds. Checked
 	// with a palette validator, so don't reorder or replace them one at a time.
@@ -46,7 +48,7 @@
 </script>
 
 <h3 id="spending-pie" class="font-medium">Where the spending went</h3>
-<div class="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+<div class={['mt-3 flex flex-col items-center gap-4', !isNarrow && 'sm:flex-row sm:gap-6']}>
 	<!-- The list beside it gives the same names, amounts and shares as text -->
 	<svg viewBox="-1.02 -1.02 2.04 2.04" class="size-44 shrink-0" aria-hidden="true">
 		{#each drawn as { key, name, actualCents, percentage, color, path } (key)}

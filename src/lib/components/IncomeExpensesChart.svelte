@@ -7,9 +7,11 @@
 	interface Props {
 		year: number;
 		monthly: YearSummary['monthly'];
+		/** Names the months by their first letter, however wide the window is. */
+		isNarrow?: boolean;
 	}
 
-	let { year, monthly }: Props = $props();
+	let { year, monthly, isNarrow = false }: Props = $props();
 
 	// Checked together with a palette validator, on both backgrounds and for colour-blind readers, so
 	// don't replace one alone. They aren't the pie's colours, which stand for categories.
@@ -99,7 +101,7 @@
 			<div class="flex text-center">
 				{#each monthly as m (m.month)}
 					<span class="flex-1">
-						{monthName(m.month)[0]}<span class="hidden sm:inline">
+						{monthName(m.month)[0]}<span class={['hidden', !isNarrow && 'sm:inline']}>
 							{monthName(m.month).slice(1, 3)}
 						</span>
 					</span>

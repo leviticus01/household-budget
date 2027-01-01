@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { alertClass, secondaryButtonClass } from './styles.ts';
 
 	interface Props {
@@ -10,9 +11,11 @@
 		isArranging: boolean;
 		/** How to do it, shown while rearranging. */
 		help: string;
+		/** Beside the title, on desktop. */
+		children?: Snippet;
 	}
 
-	let { title, href, canArrange, isArranging, help }: Props = $props();
+	let { title, href, canArrange, isArranging, help, children }: Props = $props();
 </script>
 
 <div
@@ -23,6 +26,7 @@
 	]}
 >
 	<h1 class="min-w-0 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+	{@render children?.()}
 	{#if canArrange}
 		<!-- eslint-disable svelte/no-navigation-without-resolve -- the page resolves it -->
 		<a

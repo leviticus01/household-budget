@@ -19,6 +19,8 @@
 		/** The same with everything still expected by the month's end, while that is shown. */
 		expected: { start: MonthStart; surplusCents: number; hasOpen: boolean } | null;
 		isEditing: boolean;
+		/** The page to stay on, resolved. */
+		path?: string;
 		/** What the last save or removal returned. */
 		result: {
 			message?: string;
@@ -36,6 +38,7 @@
 		countReimbursable,
 		expected,
 		isEditing,
+		path = resolve('/(app)/month'),
 		result
 	}: Props = $props();
 
@@ -70,6 +73,7 @@
 	}
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -- the page resolves it -->
 <div id="running-total" bind:this={container} class="mb-4">
 	<p class="text-sm text-stone-600 dark:text-stone-400">Running total</p>
 	<p
@@ -98,7 +102,7 @@
 				Starting balance
 				<!-- The margin keeps the area to tap large while the pen takes up little room -->
 				<a
-					href={resolve(`/(app)/month?month=${month}${isOpen ? '' : '&start=1'}`)}
+					href="{path}?month={month}{isOpen ? '' : '&start=1'}"
 					data-sveltekit-reset="false"
 					aria-expanded={isOpen}
 					aria-label="Edit starting balance"
@@ -175,6 +179,7 @@
 				<MonthStartForm
 					{month}
 					{monthName}
+					{path}
 					initial={result?.values ?? savedStartValues(start.enteredCents)}
 					errors={result?.errors}
 					canRemove={start.enteredCents !== null}

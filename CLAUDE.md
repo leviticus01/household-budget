@@ -69,6 +69,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - `SidePanel` belongs to the layout, so its forms may post to another page than the one shown. They pass `inPlace`, which keeps the result away from that page's `form`. Anything that could replace its form must go through `SidePanel`, which asks before dropping changes.
 - Keys that open a dialog need `preventDefault`. Otherwise the same press of Escape closes it again.
 - `/` only redirects to the person's home screen. Link to the month page as `/month`.
+- `/overview` is Month and Year for a wide window, and `counterpart` in `src/lib/wide.ts` says which address replaces which. A change to what Month or Year shows usually belongs in Overview too. What can be saved on both is in `src/lib/server/month-actions.ts`.
 - The `dark:` classes follow `data-theme` on `<html>`, set in `hooks.server.ts`. Don't use `prefers-color-scheme` directly.
 - Show a surplus with `surplusOf`, never `surplusCents` alone: it adds Reimbursable unless that person switched it off. Get that choice from `countsReimbursable`, which is always true while that switch is hidden (`showReimbursableSwitch`).
 - The running total's starting balance is carried by `startingBalance` in `domain/running-total.ts`, never stored. `getMonthStart` returns its parts because the Reimbursable switch changes the figure before it is saved.

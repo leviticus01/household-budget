@@ -12,10 +12,12 @@ import {
 } from '#lib/server/services/page-sections.ts';
 import { getPreferences } from '#lib/server/services/preferences.ts';
 import { getYearSummary } from '#lib/server/services/year.ts';
+import { overviewFor } from '#lib/server/wide.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ url, locals }) => {
+export const load: PageServerLoad = ({ url, locals, cookies }) => {
 	if (!locals.user) redirect(303, '/login');
+	overviewFor(url, cookies);
 	const today = todayIn(TZ);
 	const current = parseDate(today).year;
 	const year = parseYear(url.searchParams.get('year') ?? '') ?? current;

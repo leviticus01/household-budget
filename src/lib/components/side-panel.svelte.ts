@@ -7,6 +7,17 @@ import type { TransactionFormValues } from '#lib/transaction-form.ts';
 export const isPlainClick = (event: MouseEvent): boolean =>
 	!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) && event.button === 0;
 
+/** Shift+N, unless it is being typed into a field or something has to be answered first. */
+export function isAddShortcut(event: KeyboardEvent): boolean {
+	const { key, shiftKey, metaKey, ctrlKey, altKey, repeat, isComposing } = event;
+	if (key.toLowerCase() !== 'n' || !shiftKey || metaKey || ctrlKey || altKey) return false;
+	if (repeat || isComposing || event.defaultPrevented) return false;
+	// A list jumps to what is typed, so it counts as a field. A checkbox doesn't.
+	const field = 'textarea, select, [contenteditable], input:not([type="checkbox"])';
+	const isTyping = event.target instanceof Element && event.target.closest(field) !== null;
+	return !isTyping && document.querySelector('dialog[open]') === null;
+}
+
 /** What the form's lists offer. */
 interface Choices {
 	accounts: (Account & { name: string; active: boolean })[];
@@ -90,6 +101,11 @@ export class SidePanel {
 
 	/** `href` is the page that adds a transaction, which may say which expected one to start from. */
 	async add(href: string = ADD) {
+		// Already adding one: asking again must not ask to drop it
+		if (href === ADD && this.form?.kind === 'add' && this.form.action === ADD) {
+			document.querySelector<HTMLElement>('aside [name="amount"]')?.focus();
+			return;
+		}
 		const result = await preloadData(href).catch(() => null);
 		if (result?.type !== 'loaded' || result.status !== 200) {
 			// The page itself can say what is wrong, such as having been signed out

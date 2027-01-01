@@ -11,9 +11,18 @@
 		outlook?: Outlook;
 		/** For income, where more than planned is good. */
 		isIncome?: boolean;
+		/** Thinner, for tables. */
+		isThin?: boolean;
 	}
 
-	let { actualCents, plannedCents, isOver = false, outlook, isIncome = false }: Props = $props();
+	let {
+		actualCents,
+		plannedCents,
+		isOver = false,
+		outlook,
+		isIncome = false,
+		isThin = false
+	}: Props = $props();
 
 	const real = $derived(progressPercent(actualCents, plannedCents));
 	const withExpected = $derived(
@@ -27,7 +36,10 @@
 <!-- The text around the bar says the same thing -->
 <span
 	aria-hidden="true"
-	class="my-1.5 flex h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700"
+	class={[
+		'flex overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700',
+		isThin ? 'mt-0.5 h-1' : 'my-1.5 h-2'
+	]}
 >
 	<span
 		class={[
