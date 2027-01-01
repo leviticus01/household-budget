@@ -40,6 +40,10 @@ it('shows an added transaction where it is listed', () => {
 	expect(placeOfAdded('2026-12-01', 7, TODAY)).toBe('/transactions#t7');
 	expect(placeOfAdded('2028-01-01', 7, TODAY)).toBe('/transactions#t7');
 	expect(placeOfAdded('2026-11-30', 7, TODAY)).toBe('/transactions?view=search&month=2026-11#t7');
+	expect(placeOfAdded('2027-01-05', 7, TODAY, 'match')).toBe('/transactions?match=7');
+	expect(placeOfAdded('2026-11-30', 7, TODAY, 'repaid')).toBe(
+		'/transactions?view=search&month=2026-11&repaid=7'
+	);
 });
 
 it('searches everything, newest first, when nothing is chosen', () => {

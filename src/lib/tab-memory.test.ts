@@ -23,6 +23,7 @@ it.each([
 	],
 	['/transactions?view=todo&/flag', '/transactions?view=todo'],
 	['/transactions?month=2026-11&/update', '/transactions?month=2026-11'],
+	['/transactions?repaid=9#t9', '/transactions'],
 	['/menu/budgets?year=2027&edit=3', '/menu/budgets?year=2027']
 ])('%s reopens at %s', (address, expected) => {
 	expect(place(address)).toBe(expected);

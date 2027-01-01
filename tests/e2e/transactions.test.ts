@@ -190,6 +190,71 @@ test('money back is entered with the switch and never a minus sign', async ({ pa
 	await expect(page.getByRole('switch')).toBeChecked();
 });
 
+test('a repayment offers to tick the expense it paid back', async ({ page }) => {
+	await signIn(page);
+	const shared = { account: 'Northbank', category: 'Reimbursable' };
+	const repay = async (amount: string, description: string) => {
+		await page.goto('/transactions/new');
+		await fillIn(page, { ...shared, amount, description, date: '2025-08-20', moneyBack: true });
+		await save(page);
+		await expect(row(page, description)).toBeVisible();
+	};
+	await add(page, { ...shared, amount: '71.13', date: '2025-08-02', description: 'Payback train' });
+	const one = page.getByRole('region', { name: 'Did this pay back “Payback train”?' });
+	const train = row(page, 'Payback train');
+
+	// Another amount asks nothing, and No changes nothing
+	await repay('71.12', 'Payback short');
+	await expect(page.getByRole('heading', { name: /pay back/ })).toHaveCount(0);
+	await repay('71.13', 'Payback declined');
+	await expect(one).toContainText('$71.13');
+	await expect(one).toBeInViewport({ ratio: 1 });
+	await checkOpenPage(page);
+	await one.getByRole('link', { name: 'No' }).click();
+	await expect(one).toHaveCount(0);
+	await expect(train).not.toContainText('Reimbursed');
+
+	await repay('71.13', 'Payback accepted');
+	await one.getByRole('button', { name: 'Yes' }).click();
+	await expect(page.getByRole('status')).toHaveText('“Payback train” is reimbursed.');
+	await expect(one).toHaveCount(0);
+	await expect(train).toContainText('Reimbursed');
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(train).not.toContainText('Reimbursed');
+});
+
+test('a repayment lists every expense of its amount, without JavaScript too', async ({
+	browser
+}) => {
+	const page = await browser.newPage({
+		javaScriptEnabled: false,
+		viewport: { width: 320, height: 640 }
+	});
+	await signIn(page);
+	const shared = { account: 'Northbank', category: 'Reimbursable', amount: '83.47' };
+	await add(page, { ...shared, date: '2025-09-09', description: 'Several hotel' });
+	await add(page, { ...shared, date: '2025-09-02', description: 'Several flight' });
+	await page.goto('/transactions/new');
+	await fillIn(page, {
+		...shared,
+		date: '2025-09-20',
+		description: 'Several repaid',
+		moneyBack: true
+	});
+	await save(page);
+	const offer = page.getByRole('region', { name: 'Which expense did this pay back?' });
+	await expect(offer.getByRole('listitem')).toHaveText([/Several flight/, /Several hotel/]);
+	await expect(offer).toBeInViewport({ ratio: 1 });
+	expect(await overflow(page)).toBe(0);
+	await offer.getByRole('button', { name: /Several hotel/ }).click();
+	await expect(page.getByRole('status')).toHaveText('“Several hotel” is reimbursed.');
+	await expect(offer).toHaveCount(0);
+	const listed = page.getByRole('listitem');
+	await expect(listed.filter({ hasText: 'Several hotel' })).toContainText('Reimbursed');
+	await expect(listed.filter({ hasText: 'Several flight' })).not.toContainText('Reimbursed');
+	await page.close();
+});
+
 test('a reimbursable expense can be ticked once it is paid back', async ({ page }) => {
 	await signIn(page);
 	await add(page, {
@@ -619,6 +684,8 @@ test('To-Do lists what is pending or owed until it is ticked off', async ({ page
 	});
 	await add(page, {
 		...shared,
+		// Not the same as an expense, which would ask whether it paid that back
+		amount: '12.01',
 		date: '2027-04-12',
 		description: 'Errand refund',
 		category: 'Reimbursable',

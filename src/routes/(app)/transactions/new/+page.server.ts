@@ -7,7 +7,11 @@ import { listAccounts } from '#lib/server/services/accounts.ts';
 import { listCategoriesFor } from '#lib/server/services/categories.ts';
 import { enterExpected, findExpectedFor, findOpen } from '#lib/server/services/expected.ts';
 import { getPreferences } from '#lib/server/services/preferences.ts';
-import { createTransaction, suggestDescriptions } from '#lib/server/services/transactions.ts';
+import {
+	createTransaction,
+	findRepaidBy,
+	suggestDescriptions
+} from '#lib/server/services/transactions.ts';
 import { placeOfAdded } from '#lib/server/transaction-filters.ts';
 import { readId } from '#lib/server/form-data.ts';
 import { readTransactionForm } from '#lib/server/transaction-form.ts';
@@ -61,6 +65,9 @@ export const actions = {
 		if (account && account.type !== 'external') rememberLastAccount(cookies, account.id);
 		const asksMatch =
 			getPreferences(db, locals.user.id).showExpected && findExpectedFor(db, result.id) !== null;
-		redirect(303, placeOfAdded(input.date, result.id, todayIn(TZ), asksMatch));
+		// Never both, because money back is never an expected transaction
+		const asksRepaid = !asksMatch && findRepaidBy(db, result.id).length > 0;
+		const question = asksMatch ? 'match' : asksRepaid ? 'repaid' : null;
+		redirect(303, placeOfAdded(input.date, result.id, todayIn(TZ), question));
 	}
 } satisfies Actions;

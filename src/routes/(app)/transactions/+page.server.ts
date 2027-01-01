@@ -17,6 +17,7 @@ import { getPreferences } from '#lib/server/services/preferences.ts';
 import {
 	countTransactions,
 	deleteTransaction,
+	findRepaidBy,
 	FLAGS,
 	listTransactionMonths,
 	listTransactions,
@@ -93,6 +94,9 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	// Set just after adding a transaction that looks like an expected one
 	const addedId = showExpected ? readId(url.searchParams.get('match')) : null;
 	const match = addedId ? findExpectedFor(db, addedId) : null;
+	// Set just after adding a repayment that has the same amount as an expense still owed
+	const repaymentId = readId(url.searchParams.get('repaid'));
+	const repaid = repaymentId ? findRepaidBy(db, repaymentId) : [];
 	return {
 		list,
 		/** Expected transactions that are due. Empty for someone who has them switched off. */
@@ -100,6 +104,13 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		/** Transactions that are pending or owed, which To-Do lists after those. */
 		toDoTransactions: countTransactions(db, { isToDo: true }),
 		match: match && { ...match, transactionId: addedId, day: formatDay(match.date) },
+		/** Expenses that the repayment just added may have paid back. */
+		repaid: repaid.map(({ id, description, amountCents, date }) => ({
+			id,
+			description,
+			amountCents,
+			day: formatDay(date)
+		})),
 		rows: rows.map((row) => ({ ...row, day: formatDay(row.date) })),
 		editingId: readId(url.searchParams.get('edit')),
 		accounts: listAccounts(db),

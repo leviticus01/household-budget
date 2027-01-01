@@ -190,6 +190,7 @@ test('a transaction that looks like one asks before marking it', async ({ page }
 	const question = page.getByRole('region', { name: 'Is this your expected “Expected gym”?' });
 
 	await enter('Unrelated class');
+	await expect(question).toBeInViewport({ ratio: 1 });
 	await question.getByRole('link', { name: 'No' }).click();
 	await expect(question).toHaveCount(0);
 

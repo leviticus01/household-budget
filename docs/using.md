@@ -19,7 +19,7 @@ A device stays signed in until it goes unused for 90 days. After 5 failed sign-i
 - Enter a card payment or transfer once, with both accounts. It is listed under each of them. If the account used last is a card, a card payment starts with it under **To account**.
 - For Savings and Investments, choose the external account the money goes to. It counts as spending. When money comes back, choose the external account under **From account**, and it is subtracted.
 - External accounts, such as an IRA, only show where money went or came from.
-- When a Reimbursable expense is paid back, add the repayment as money back in Reimbursable, then tick **Reimbursed** on the original, in **To-Do**. The tick is only a reminder and doesn't change any amount.
+- When a Reimbursable expense is paid back, add the repayment as money back in Reimbursable. If its amount is exactly that of an expense there that isn't ticked yet, the app offers to tick that expense as reimbursed. If several have that amount, it lists them all. Nothing is ticked unless you choose it. Otherwise, such as when one repayment covers several expenses, tick **Reimbursed** on the originals yourself, in **To-Do**. The tick is only a reminder and doesn't change any amount.
 - Tick **Pending** on anything that hasn't cleared yet. It shows beside the transaction, and is only a reminder: the amount still counts everywhere. Untick it in **To-Do**, or by editing it.
 
 ## Transactions

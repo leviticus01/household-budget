@@ -7,6 +7,7 @@ import {
 	countTransactions,
 	createTransaction,
 	deleteTransaction,
+	findRepaidBy,
 	listTransactionMonths,
 	listTransactions,
 	setFlag,
@@ -443,5 +444,26 @@ describe('setFlag', () => {
 			expect(stored(id)?.reimbursed).toBe(false);
 		}
 		expect(setFlag(context.db, 9999, 'pending', false)).toBeNull();
+	});
+});
+
+describe('findRepaidBy', () => {
+	it('finds what a saved repayment may have paid back, until it is ticked', () => {
+		const owed = groceries({ categoryId: category('Reimbursable') });
+		const later = add(owed);
+		const earlier = add({ ...owed, date: '2025-03-01', accountId: account('Maple') });
+		add({ ...owed, amountCents: 50_01 });
+		add(groceries());
+		const repayment = add({ ...owed, amountCents: -50_00 });
+		const found = () => findRepaidBy(context.db, repayment).map(({ id }) => id);
+		expect(found()).toEqual([earlier, later]);
+		setFlag(context.db, earlier, 'reimbursed', true);
+		expect(found()).toEqual([later]);
+	});
+
+	it('finds nothing for an expense, a refund elsewhere or a deleted transaction', () => {
+		const owed = add(groceries({ categoryId: category('Reimbursable') }));
+		const refund = add(groceries({ amountCents: -50_00 }));
+		for (const id of [owed, refund, 9999]) expect(findRepaidBy(context.db, id)).toEqual([]);
 	});
 });

@@ -5,6 +5,7 @@ import {
 	canBeReimbursed,
 	canMoveBetween,
 	canUseAccount,
+	findRepaid,
 	isReimbursable,
 	movesMoney
 } from '../../domain/transactions.ts';
@@ -279,6 +280,24 @@ export function listTransactions(db: Db, filters: TransactionFilters, limit = -1
 		.limit(limit)
 		.all();
 	return { rows, total: countTransactions(db, filters) };
+}
+
+/** The expenses that a saved transaction may have paid back, oldest first. */
+export function findRepaidBy(db: Db, transactionId: number): TransactionRow[] {
+	const repayment = db
+		.select({
+			amountCents: transactions.amountCents,
+			categoryId: transactions.categoryId,
+			kind: categories.kind,
+			countsTowardTotals: categories.countsTowardTotals
+		})
+		.from(transactions)
+		.innerJoin(categories, eq(categories.id, transactions.categoryId))
+		.where(eq(transactions.id, transactionId))
+		.get();
+	if (!repayment) return [];
+	const { categoryId } = repayment;
+	return findRepaid(repayment, listTransactions(db, { categoryId, reimbursed: false }).rows);
 }
 
 /** How many transactions match. */

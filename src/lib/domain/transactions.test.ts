@@ -16,12 +16,46 @@ import {
 	RETIREMENT,
 	TRANSFERS
 } from './test-data.ts';
-import { canMoveBetween, canUseAccount } from './transactions.ts';
+import { canMoveBetween, canUseAccount, findRepaid } from './transactions.ts';
 import type { Account, CategoryKind } from './types.ts';
 import { summarizeYear } from './year.ts';
 
 const JANUARY = { year: 2027, month: 1 };
 const TODAY = '2027-01-31';
+
+describe('findRepaid', () => {
+	const repayment = {
+		amountCents: -40_00,
+		categoryId: 9,
+		kind: 'expense',
+		countsTowardTotals: false
+	} as const;
+	const owed = { id: 1, date: '2027-01-10', amountCents: 40_00, categoryId: 9, reimbursed: false };
+
+	it('finds every expense of the same amount, oldest first', () => {
+		const older = { ...owed, id: 3, date: '2026-11-02' };
+		const sameDay = { ...owed, id: 2 };
+		expect(findRepaid(repayment, [sameDay, owed, older])).toEqual([older, owed, sameDay]);
+	});
+
+	it.each([
+		['a cent more', { amountCents: 40_01 }],
+		['a cent less', { amountCents: 39_99 }],
+		['another category', { categoryId: 8 }],
+		['one already ticked', { reimbursed: true }],
+		['another repayment', { amountCents: -40_00 }]
+	])('leaves out %s', (_, change) => {
+		expect(findRepaid(repayment, [{ ...owed, ...change }])).toEqual([]);
+	});
+
+	it.each([
+		['an expense', { amountCents: 40_00 }],
+		['a refund in a category that counts', { countsTowardTotals: true }],
+		['income returned', { kind: 'income' as const }]
+	])('finds nothing for %s', (_, change) => {
+		expect(findRepaid({ ...repayment, ...change }, [owed])).toEqual([]);
+	});
+});
 
 describe('which accounts each kind can use', () => {
 	const [checking, card, ira] = ACCOUNTS;

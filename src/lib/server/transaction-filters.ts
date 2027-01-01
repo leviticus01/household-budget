@@ -60,14 +60,21 @@ export function readSince(params: URLSearchParams, today: string): string {
 
 /**
  * Where to show a transaction that was just added: in Recent if its month is there, or in Search.
- * `asksMatch` also asks there whether it is the expected one it looks like.
+ * `question` is what to ask there: whether it is the expected one it looks like (`match`), or which
+ * expense it paid back (`repaid`). The page then opens at its top, where the question is, rather
+ * than at the transaction.
  */
-export function placeOfAdded(date: string, id: number, today: string, asksMatch = false): string {
+export function placeOfAdded(
+	date: string,
+	id: number,
+	today: string,
+	question: 'match' | 'repaid' | null = null
+): string {
 	const month = monthOf(date);
 	const isRecent = month >= readSince(new URLSearchParams(), today);
 	const params = new URLSearchParams(isRecent ? {} : { view: 'search', month });
-	if (asksMatch) params.set('match', String(id));
-	return `/transactions${params.size > 0 ? `?${params}` : ''}#t${id}`;
+	if (question) params.set(question, String(id));
+	return `/transactions${params.size > 0 ? `?${params}` : ''}${question ? '' : `#t${id}`}`;
 }
 
 export function sinceFilter(since: string): TransactionFilters {

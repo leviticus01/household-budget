@@ -16,6 +16,29 @@ export function canBeReimbursed(
 	return isReimbursable(category) && amountCents > 0;
 }
 
+/**
+ * The expenses that a repayment may have paid back: the same amount exactly, in the same category,
+ * and not ticked as reimbursed yet. Oldest first. Empty if it isn't a repayment.
+ */
+export function findRepaid<
+	T extends Pick<Transaction, 'date' | 'amountCents' | 'categoryId'> & {
+		id: number;
+		reimbursed: boolean;
+	}
+>(
+	repayment: Pick<Transaction, 'amountCents' | 'categoryId'> &
+		Pick<Category, 'kind' | 'countsTowardTotals'>,
+	transactions: readonly T[]
+): T[] {
+	if (!isReimbursable(repayment) || repayment.amountCents >= 0) return [];
+	return transactions
+		.filter(
+			({ amountCents, categoryId, reimbursed }) =>
+				!reimbursed && categoryId === repayment.categoryId && amountCents === -repayment.amountCents
+		)
+		.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+}
+
 /** Whether the money moves from one account to another, rather than being spent or earned. */
 export function movesMoney(kind: CategoryKind): boolean {
 	return kind === 'transfer' || kind === 'card_payment' || kind === 'saving';

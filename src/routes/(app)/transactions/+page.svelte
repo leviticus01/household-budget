@@ -7,6 +7,7 @@
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import FlagCheckbox from '#lib/components/FlagCheckbox.svelte';
 	import Notice from '#lib/components/Notice.svelte';
+	import RepaidOffer from '#lib/components/RepaidOffer.svelte';
 	import { cardClass, primaryButtonClass, secondaryButtonClass } from '#lib/components/styles.ts';
 	import TransactionFilters from '#lib/components/TransactionFilters.svelte';
 	import TransactionForm from '#lib/components/TransactionForm.svelte';
@@ -36,6 +37,11 @@
 	};
 
 	type Row = PageProps['data']['rows'][number];
+
+	/** The transaction just added, when the page asks something about it. */
+	const askedId = $derived(
+		page.url.searchParams.get('match') ?? page.url.searchParams.get('repaid')
+	);
 
 	// A failed save comes back here without `edit` in the address when JavaScript is off
 	const editingId = $derived(form?.failed?.id ?? data.editingId);
@@ -99,6 +105,10 @@
 			</a>
 		</div>
 	</section>
+{/if}
+
+{#if data.repaid.length > 0}
+	<RepaidOffer expenses={data.repaid} search={list.search} />
 {/if}
 
 <TransactionViews view={list.view} toDoCount={data.waiting.length + data.toDoTransactions} />
@@ -166,7 +176,8 @@
 					class={[
 						// Marks the one just added. `target:` covers pages loaded without JavaScript.
 						'target:bg-emerald-50 dark:target:bg-emerald-950',
-						page.url.hash === `#t${row.id}` && 'bg-emerald-50 dark:bg-emerald-950'
+						(page.url.hash === `#t${row.id}` || askedId === String(row.id)) &&
+							'bg-emerald-50 dark:bg-emerald-950'
 					]}
 				>
 					<a
