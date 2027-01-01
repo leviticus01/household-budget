@@ -21,7 +21,7 @@ const TABS = {
 		'reimbursed',
 		'show'
 	],
-	'/settings': ['year']
+	'/menu': ['year']
 } as const;
 
 export type Tab = keyof typeof TABS;
@@ -32,7 +32,7 @@ export const DOUBLE_TAP_MS = 400;
 
 /** Which tab an address belongs to. Adding a transaction has its own button, and isn't in a tab. */
 export function tabOf(pathname: string): Tab | null {
-	if (pathname.startsWith('/settings/')) return '/settings';
+	if (pathname.startsWith('/menu/')) return '/menu';
 	return Object.hasOwn(TABS, pathname) ? (pathname as Tab) : null;
 }
 

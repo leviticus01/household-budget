@@ -4,7 +4,7 @@
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import Notice from '#lib/components/Notice.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { cardClass, primaryButtonClass } from '#lib/components/styles.ts';
 	import { ACCOUNT_TYPES } from '#lib/domain/accounts.ts';
@@ -15,7 +15,7 @@
 
 	type Account = PageProps['data']['accounts'][number];
 
-	const PAGE = resolve('/(app)/settings/accounts');
+	const PAGE = resolve('/(app)/menu/accounts');
 
 	// A failed save comes back without `add` or `edit` in the address when JavaScript is off
 	const isAdding = $derived(data.isAdding || form?.failed?.id === null);
@@ -52,7 +52,7 @@
 	<title>{pageTitle('Accounts')}</title>
 </svelte:head>
 
-<SettingsHeading title="Accounts" />
+<MenuHeading title="Accounts" />
 <Notice result={form} />
 
 {#if isAdding}
@@ -66,7 +66,7 @@
 		/>
 	</section>
 {:else}
-	<a href={resolve('/(app)/settings/accounts?add=1')} class={primaryButtonClass}>Add an account</a>
+	<a href={resolve('/(app)/menu/accounts?add=1')} class={primaryButtonClass}>Add an account</a>
 {/if}
 
 {#each groups as { title, accounts } (title)}

@@ -48,7 +48,7 @@ To go back${old:+ to $old}:
 	if [[ $old == "$new" ]]; then
 		echo "Already on the newest version, $new."
 	else
-		echo "Updated${old:+ from $old} to $new. What's new is in Settings."
+		echo "Updated${old:+ from $old} to $new. What's new is in Menu."
 	fi
 	exit 0
 }

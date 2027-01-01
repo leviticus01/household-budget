@@ -18,7 +18,7 @@ export const actions = {
 		const { values, seen } = readAuditForm(await request.formData());
 		const result = saveAudit(db, values, seen, todayIn(TZ), locals.user.id);
 		if (result.ok) {
-			redirect(303, `/settings/audits?open=${result.id}`);
+			redirect(303, `/menu/audits?open=${result.id}`);
 		}
 		if (result.reason === 'changed') {
 			return fail(409, {

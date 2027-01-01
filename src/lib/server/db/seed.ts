@@ -17,7 +17,7 @@ export type StarterSet = {
 	budgetYear?: number;
 };
 
-/** Common accounts and categories, to rename, add to or delete in Settings. It has no budgets. */
+/** Common accounts and categories, to rename, add to or delete in Menu. It has no budgets. */
 export const STARTER_SET: StarterSet = {
 	accounts: [
 		{ name: 'Checking', type: 'checking' },

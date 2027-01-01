@@ -12,7 +12,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 
 - Work in small steps and commit after each working one. Never commit `.env`, databases or backups.
 - Commit to `main`. Push only when the owner asks.
-- Versions follow semver, as `CHANGELOG.md` explains: major needs work by hand, minor adds features (automatic migrations included), patch fixes bugs or makes small changes that add no feature and change no behaviour, such as moving a switch. 1.0.0 is the definition of done in architecture.md. What's new in Settings shows `CHANGELOG.md`, so write entries for the owners, in the format `src/lib/release-notes.ts` reads. Release a finished batch of work, not each commit, following the steps in `docs/development.md`, and mark versions that change the database. Never move or reuse a tag that has been pushed.
+- Versions follow semver, as `CHANGELOG.md` explains: major needs work by hand, minor adds features (automatic migrations included), patch fixes bugs or makes small changes that add no feature and change no behaviour, such as moving a switch. 1.0.0 is the definition of done in architecture.md. What's new in Menu shows `CHANGELOG.md`, so write entries for the owners, in the format `src/lib/release-notes.ts` reads. Release a finished batch of work, not each commit, following the steps in `docs/development.md`, and mark versions that change the database. Never move or reuse a tag that has been pushed.
 - Keep the docs current: `README.md` and `docs/` for people who install and use the app, `docs/development.md` for setup, tests and releases. `npm run screenshots` makes the README's pictures again after a visible change.
 - If a design decision changes, update architecture.md in the same commit.
 - Items marked [DEFAULT] in architecture.md can be changed. Ask before changing anything else there.
@@ -36,7 +36,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - `ADDRESS_HEADER` is safe only while Tailscale or Caddy, which replace the address a visitor sends, is the sole way in. `deploy/compose.caddy.yml` stops publishing the app's port, and `deploy/compose.yml` publishes it only on `127.0.0.1` for `tailscale serve`. With another way in, visitors could forge their address and get around the sign-in limit.
 - `deploy/` is what people install. The files ship inside the app image, and `install.sh` and `update.sh` copy them from there. A new one must be added to the list in both scripts. Test them with `tests/install/test.sh`, only on a computer made for it.
 - `release.yml` attaches `deploy/install.sh` to each GitHub release, which is where people download it. Don't rename or move it: the address on `main` must keep working too.
-- `.dockerignore` lists what may enter the image. A new file the build or a script needs must be added there, and to the last stage of the `Dockerfile` if it is needed at runtime. The build reads `package.json` for the version in Settings.
+- `.dockerignore` lists what may enter the image. A new file the build or a script needs must be added there, and to the last stage of the `Dockerfile` if it is needed at runtime. The build reads `package.json` for the version in Menu.
 - Never copy a live SQLite file. Use the backup script.
 - Tests use their own temporary database, never `./data/budget.db`. Call `setUpDatabase(file)`; importing `db/index.ts` opens the real one.
 - The app's starter set in `db/seed.ts` is neutral and has no budgets. Tests use the invented household in `tests/household.ts` instead: `useTestDatabase` and `tests/e2e/start.ts` load it. Never put real accounts, names or budgets in either.
@@ -59,9 +59,10 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - An audit's figures come from `readAudit` in `src/lib/audit-form.ts`, for the page and the service alike. Its `seen` field stops a starting balance being accepted from figures that have changed; don't skip that check. Saved audits hold copies, never links to transactions or accounts.
 - Don't use `<datalist>`: Chrome on Android can draw its list see-through, and a page can't style it. `DescriptionInput.svelte` draws its own, short enough to leave Save uncovered.
 - Forms that must keep typed values submit through `FormSave` in `components/form-save.svelte.ts`. A successful save scrolls to the top of the page; pass `onSaved` to go back.
-- `planTotals` in `domain/budgets.ts` is for the Budgets page only: it uses planned income in every month. The Month and Year pages use actual income once a month starts.
+- `planTotals` in `domain/budgets.ts` is for the Plan Budget Amounts page only: it uses planned income in every month. The Month and Year pages use actual income once a month starts.
 - Percent budgets work for expense and saving categories, never income. A monthly override can be a percent too: read `percentBp` before `amountCents`, and don't turn one into a set amount.
 - Change accounts, categories and budgets only through their files in `services/`. They hold the locks on used ones, and remove budgets a category can no longer have.
+- The Menu pages were at `/settings` before 1.2.0. `src/routes/settings` redirects those addresses. Remove it, and its end-to-end test, in 2.0.0. The `settings` names left in the code, such as `settings-forms.ts` and the Playwright group, are only names.
 - `/` only redirects to the person's home screen. Link to the month page as `/month`.
 - The `dark:` classes follow `data-theme` on `<html>`, set in `hooks.server.ts`. Don't use `prefers-color-scheme` directly.
 - Show a surplus with `surplusOf`, never `surplusCents` alone: it adds Reimbursable unless that person switched it off. Get that choice from `countsReimbursable`, which is always true without advanced mode.

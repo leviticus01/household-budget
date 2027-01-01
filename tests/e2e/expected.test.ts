@@ -22,7 +22,7 @@ const cents = (text: string) =>
 	Math.round(Number(text.replace(/[^\d.-]/g, '')) * 100) * (text.includes('−') ? -1 : 1);
 
 async function setSwitch(page: Page, isOn: boolean) {
-	await page.goto('/settings/expected');
+	await page.goto('/menu/expected');
 	await page.waitForLoadState('networkidle');
 	const control = page.getByRole('switch', { name: 'Show expected transactions' });
 	if ((await control.isChecked()) !== isOn) {
@@ -35,7 +35,7 @@ async function setSwitch(page: Page, isOn: boolean) {
 }
 
 async function addExpected(page: Page, values: Record<string, string>) {
-	await page.goto('/settings/expected?add=1');
+	await page.goto('/menu/expected?add=1');
 	const { description, amount, category, account, nextDate } = values;
 	await field(page, 'Description').fill(description);
 	await field(page, 'Amount').fill(amount);
@@ -45,9 +45,7 @@ async function addExpected(page: Page, values: Record<string, string>) {
 	await save(page);
 }
 
-test('one is added in Settings, and nothing else changes while the switch is off', async ({
-	page
-}) => {
+test('one is added in Menu, and nothing else changes while the switch is off', async ({ page }) => {
 	await signIn(page, sam);
 	const rent = {
 		description: 'Expected rent',
@@ -108,7 +106,7 @@ test('switched on, it shows beside the real figures on Month and Year', async ({
 test('every screen that shows it is accessible', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 640 });
 	await signIn(page, sam);
-	await page.goto('/settings/expected');
+	await page.goto('/menu/expected');
 	const edit = await page.getByRole('link', { name: /Expected rent/ }).getAttribute('href');
 	for (const colorScheme of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme });
@@ -208,19 +206,19 @@ test('a transaction that looks like one asks before marking it', async ({ page }
 		endDate: null
 	} as const;
 	const next = datesOf(schedule, addDays(due, 40))[1];
-	await page.goto('/settings/expected');
+	await page.goto('/menu/expected');
 	await expect(row(page, 'Expected gym')).toContainText(`next ${formatDay(next)}`);
 });
 
 test('its account and category are kept until it is deleted', async ({ page }) => {
 	await signIn(page, sam);
-	await page.goto('/settings/accounts');
+	await page.goto('/menu/accounts');
 	await page.getByRole('link', { name: /^Maple/ }).click();
 	await page.getByRole('button', { name: 'Archive' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
 	await expect(page.getByRole('alert')).toContainText('Expected transactions use it');
 
-	await page.goto('/settings/expected');
+	await page.goto('/menu/expected');
 	await page.getByRole('link', { name: /Expected gym/ }).click();
 	await page.getByRole('button', { name: 'Delete' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
@@ -229,7 +227,7 @@ test('its account and category are kept until it is deleted', async ({ page }) =
 
 test('twice a month asks for the other day', async ({ page }) => {
 	await signIn(page, sam);
-	await page.goto('/settings/expected?add=1');
+	await page.goto('/menu/expected?add=1');
 	await expect(field(page, 'Also on day')).toHaveCount(0);
 	await field(page, 'Repeats').selectOption({ label: 'Twice a month' });
 	await field(page, 'Description').fill('Expected pay');

@@ -109,7 +109,7 @@ A category's kind decides how it behaves, never its name, so names can be edited
 
 ### Expected transactions
 
-Decided by the owner on 2026-12-26. A household list of transactions that repeat, such as rent, subscriptions and paychecks. Each person has their own switch, which starts off. With it off, nothing shows outside the list's own page in Settings.
+Decided by the owner on 2026-12-26. A household list of transactions that repeat, such as rent, subscriptions and paychecks. Each person has their own switch, which starts off. With it off, nothing shows outside the list's own page in Menu.
 
 - They can use any kind of category, with the same account rules as a transaction. Amounts are always positive.
 - **Repeats:** weekly, every 2 weeks, twice a month, monthly, every 3 or 6 months, or yearly, with an optional last date. A day that a month doesn't have falls on its last day.
@@ -134,7 +134,7 @@ Decided by the owner on 2026-12-26. A household list of transactions that repeat
 
 ### Starter set (first run only)
 
-A new database gets a few common accounts and categories, to rename, add to or delete in Settings. It has no budgets, because nobody else's amounts would fit. The list is in `db/seed.ts`.
+A new database gets a few common accounts and categories, to rename, add to or delete in Menu. It has no budgets, because nobody else's amounts would fit. The list is in `db/seed.ts`.
 
 - **Accounts:** a checking account, a credit card, and external accounts for savings and investments.
 - **Categories:** common expenses and income, and one or more of each other kind, so that every kind of transaction can be entered at once. Forms and screens show three groups that follow from the kind: counted expenses, income, and everything else under Other.
@@ -220,9 +220,10 @@ Known effect of day-based proration: large bills paid on the 1st, such as rent, 
    - **To-Do:** pending transactions, and expenses in Reimbursable that aren't ticked as reimbursed, of any date. A repayment is never listed. Its ticks save at once and can be undone. The tab shows how many things are listed, open expected transactions included for whoever has them on.
    - **Search:** filter by text, month (all by default), account, category, range of dates, smallest and largest amount, pending and reimbursed; sort by date either way. Amounts compare by size, so money back matches too. A range of dates replaces the month, and choosing a month clears the dates. **[DEFAULT]** An address with filters but no `view` opens Search.
 5. **Year:** year picker, category grid, monthly income vs expenses chart, year-to-date status, which leads with the surplus to date. Each category is a row with its annual budget, spent to date and percent used; tapping it opens its 12 months and the other figures, so nothing scrolls sideways. The cards can be dragged into a different order, which each user has for themselves. Each collapses, and all start open unless changed in Display. The chart always shows, whatever the advanced mode setting.
-6. **Settings:** accounts, categories, audits, budgets and monthly overrides by year, "copy last year's budgets", display, change password. Copying brings rules and planned income, not monthly overrides. It never replaces a budget already entered for the new year, and skips archived categories. **[DEFAULT]**
+6. **Menu (`/menu`):** decided by the owner on 2027-01-01, when it replaced Settings. Three groups: Finances (Categories, Accounts, Plan Budget Amounts, Expected Transactions, Audits), Settings (Display, and User, which has only the password for now) and About (What's new, and User guide, which opens `docs/using.md` on GitHub for the running version). The version is at the bottom. The pages were at `/settings` before 1.2.0. Those addresses redirect to the new ones until 2.0.0, which removes that.
+   - Plan Budget Amounts has budgets and monthly overrides by year, and "copy last year's budgets". Copying brings rules and planned income, not monthly overrides. It never replaces a budget already entered for the new year, and skips archived categories. **[DEFAULT]**
    - Changing a budget offers two choices each time: the whole year, or from a chosen month on. The second keeps earlier months as they were by saving their old budget as monthly overrides. A percent is kept as a percent, so those months still follow income if an old paycheck is corrected. With either choice, months that already have an override keep it.
-   - Budgets shows the year's planned income, expenses and money set aside, per month and per year, and what is left over: income − expenses − money set aside. Percent budgets use planned income for every month there, past ones too, because it is the plan; the Year screen uses actual income once a month starts. The monthly figure leaves out monthly overrides, and the annual one adds up all 12 months with them. Archived categories are left out. **[DEFAULT]**
+   - Plan Budget Amounts shows the year's planned income, expenses and money set aside, per month and per year, and what is left over: income − expenses − money set aside. Percent budgets use planned income for every month there, past ones too, because it is the plan; the Year screen uses actual income once a month starts. The monthly figure leaves out monthly overrides, and the annual one adds up all 12 months with them. Archived categories are left out. **[DEFAULT]**
    - The running total's starting balance is entered on the Month screen, in Overview. An audit can also change the current month's.
    - Audits lists the saved ones, newest first. Each opens to its balances, pending amounts, difference and what was decided, and can be deleted but not edited.
    - Display is set per person, not per device: theme, home screen, how expenses are shown, advanced mode, and which cards start open on the Month and Year screens.

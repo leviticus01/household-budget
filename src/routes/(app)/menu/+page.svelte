@@ -6,67 +6,83 @@
 
 	let { data }: PageProps = $props();
 
-	const SHARED = [
-		{
-			name: 'Budgets',
-			about: 'What to plan for each year and month',
-			href: resolve('/(app)/settings/budgets')
-		},
-		{
-			name: 'Expected transactions',
-			about: 'Bills, paychecks and others that repeat',
-			href: resolve('/(app)/settings/expected')
-		},
+	interface Link {
+		name: string;
+		about: string;
+		href: string;
+		/** Leaves the app, so it opens in a new window. */
+		isOutside?: boolean;
+	}
+
+	const FINANCES: Link[] = [
 		{
 			name: 'Categories',
 			about: 'Add, rename, archive or delete',
-			href: resolve('/(app)/settings/categories')
+			href: resolve('/(app)/menu/categories')
 		},
 		{
 			name: 'Accounts',
 			about: 'Add, rename, archive or delete',
-			href: resolve('/(app)/settings/accounts')
+			href: resolve('/(app)/menu/accounts')
+		},
+		{
+			name: 'Plan Budget Amounts',
+			about: 'What to plan for each year and month',
+			href: resolve('/(app)/menu/budgets')
+		},
+		{
+			name: 'Expected Transactions',
+			about: 'Bills, paychecks and others that repeat',
+			href: resolve('/(app)/menu/expected')
 		},
 		{
 			name: 'Audits',
 			about: 'Check the running total against your real accounts',
-			href: resolve('/(app)/settings/audits')
+			href: resolve('/(app)/menu/audits')
 		}
 	];
-	const PERSONAL = [
+	const SETTINGS: Link[] = [
 		{
 			name: 'Display',
-			about: 'Theme, home screen, advanced mode and month cards',
-			href: resolve('/(app)/settings/display')
+			about: 'Theme, home screen, advanced mode and cards, only for you',
+			href: resolve('/(app)/menu/display')
 		},
 		{
-			name: 'Password',
-			about: 'Change it, and sign out other devices',
-			href: resolve('/(app)/settings/password')
+			name: 'User',
+			about: 'Change your password',
+			href: resolve('/(app)/menu/user')
 		}
 	];
-	const ABOUT = [
+	const about: Link[] = $derived([
 		{
 			name: "What's new",
 			about: 'What changed in each version',
-			href: resolve('/(app)/settings/whats-new')
+			href: resolve('/(app)/menu/whats-new')
+		},
+		{
+			name: 'User guide',
+			about: 'How to use the app. Opens GitHub',
+			// The guide as it was for the version that is running
+			href: `https://github.com/leviticus01/household-budget/blob/v${data.version}/docs/using.md`,
+			isOutside: true
 		}
-	];
+	]);
 </script>
 
 <svelte:head>
-	<title>{pageTitle('Settings')}</title>
+	<title>{pageTitle('Menu')}</title>
 </svelte:head>
 
-{#snippet group(title: string, id: string, links: typeof SHARED)}
+{#snippet group(title: string, id: string, links: Link[])}
 	<section aria-labelledby={id}>
 		<h2 {id} class="mb-2 text-lg font-medium">{title}</h2>
 		<ul class="{cardClass} divide-y divide-stone-200 overflow-hidden dark:divide-stone-800">
-			{#each links as { name, about, href } (name)}
+			{#each links as { name, about, href, isOutside } (name)}
 				<li>
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
 					<a
 						{href}
+						{...isOutside ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
 						class="flex items-center gap-3 px-4 py-3 hover:bg-stone-100 dark:hover:bg-stone-800"
 					>
 						<span class="min-w-0 flex-1">
@@ -83,7 +99,7 @@
 							stroke-linejoin="round"
 							aria-hidden="true"
 						>
-							<path d="M9 5l7 7-7 7" />
+							<path d={isOutside ? 'M9 7h8v8M17 7L7 17' : 'M9 5l7 7-7 7'} />
 						</svg>
 					</a>
 				</li>
@@ -92,8 +108,8 @@
 	</section>
 {/snippet}
 
-<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
-{@render group('Household', 'household', SHARED)}
-{@render group('Only for you', 'personal', PERSONAL)}
-{@render group('About', 'about', ABOUT)}
+<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Menu</h1>
+{@render group('Finances', 'finances', FINANCES)}
+{@render group('Settings', 'settings', SETTINGS)}
+{@render group('About', 'about', about)}
 <p class="text-center text-sm text-stone-600 dark:text-stone-400">Version {data.version}</p>

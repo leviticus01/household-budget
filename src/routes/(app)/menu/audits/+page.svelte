@@ -6,7 +6,7 @@
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import Notice from '#lib/components/Notice.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { primaryButtonClass } from '#lib/components/styles.ts';
 	import { formatCents } from '#lib/domain/money.ts';
@@ -23,7 +23,7 @@
 
 	type Audit = PageProps['data']['audits'][number];
 
-	const PAGE = resolve('/(app)/settings/audits');
+	const PAGE = resolve('/(app)/menu/audits');
 
 	function resultText({ figures: { differenceCents: cents } }: Audit): string {
 		if (cents === null) return 'No running total';
@@ -64,14 +64,14 @@
 	</div>
 {/snippet}
 
-<SettingsHeading title="Audits" />
+<MenuHeading title="Audits" />
 <Notice result={form} />
 
 <p class="text-stone-600 dark:text-stone-400">
 	An audit compares this month's running total with the real balances of your checking accounts and
 	credit cards.
 </p>
-<a href={resolve('/(app)/settings/audits/new')} class={primaryButtonClass}>
+<a href={resolve('/(app)/menu/audits/new')} class={primaryButtonClass}>
 	{hasDraft ? 'Continue your audit' : 'Start an audit'}
 </a>
 

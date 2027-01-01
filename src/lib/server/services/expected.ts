@@ -82,7 +82,7 @@ export function listOpen(db: Db, last: string): Occurrence[] {
 	return openOccurrences(listItems(db), listOutcomes(db), last);
 }
 
-/** The whole list for Settings, soonest first, with the names to show and the dates discarded. */
+/** The whole list for its page in Menu, soonest first, with the names to show and the dates discarded. */
 export function listExpected(db: Db, today: string) {
 	const outcomes = listOutcomes(db);
 	const discarded = db

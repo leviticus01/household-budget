@@ -21,7 +21,7 @@ cd /opt/household-budget
 sudo ./update.sh
 ```
 
-It backs up, downloads the newest version and restarts the app. If the backup or the download fails, it changes nothing. [CHANGELOG.md](../CHANGELOG.md) says what is new, and so does **What's new** in Settings.
+It backs up, downloads the newest version and restarts the app. If the backup or the download fails, it changes nothing. [CHANGELOG.md](../CHANGELOG.md) says what is new, and so does **What's new** in Menu.
 
 Updates stay within one major version, such as 1.x. A new major version needs something done by hand, which its notes explain.
 
@@ -44,7 +44,7 @@ There is no sign-up page. Everyone you add shares the whole budget.
 | Replace a forgotten password | `sudo docker compose exec app npm run user:password` |
 | Delete someone               | `sudo docker compose exec app npm run user:delete`   |
 
-- To change a password you know, use **Settings**, then **Password**, in the app.
+- To change a password you know, use **Menu**, then **User**, in the app.
 - Replacing or changing a password signs that person out on their other devices.
 - Deleting someone keeps everything they entered, and no figure changes. Their name still shows on audits they saved. There is no undo, so back up first.
 - The last person who can sign in can't be deleted.

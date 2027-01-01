@@ -249,15 +249,15 @@ test('tabs reopen where they were left, and a double tap starts again', async ({
 	await tab('Month').click();
 	await expect(heading).toHaveText('This month');
 
-	// Settings returns to the page that was open, and from there its tab leads to the list
-	await page.goto('/settings/display');
+	// Menu returns to the page that was open, and from there its tab leads to the list
+	await page.goto('/menu/display');
 	await started();
 	await tab('Month').click();
 	await expect(heading).toHaveText('This month');
-	await tab('Settings').click();
-	await expect(page).toHaveURL('/settings/display');
-	await tab('Settings').click();
-	await expect(page).toHaveURL('/settings');
+	await tab('Menu').click();
+	await expect(page).toHaveURL('/menu/display');
+	await tab('Menu').click();
+	await expect(page).toHaveURL('/menu');
 
 	// Signing out forgets it all
 	await page.goto('/month?month=2024-11');

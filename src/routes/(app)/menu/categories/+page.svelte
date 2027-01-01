@@ -4,7 +4,7 @@
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import Notice from '#lib/components/Notice.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { cardClass, primaryButtonClass } from '#lib/components/styles.ts';
 	import { CATEGORY_KINDS } from '#lib/domain/categories.ts';
@@ -14,7 +14,7 @@
 
 	let { data, form }: PageProps = $props();
 
-	const PAGE = resolve('/(app)/settings/categories');
+	const PAGE = resolve('/(app)/menu/categories');
 
 	// A failed save comes back without `add` or `edit` in the address when JavaScript is off
 	const isAdding = $derived(data.isAdding || form?.failed?.id === null);
@@ -39,7 +39,7 @@
 	<title>{pageTitle('Categories')}</title>
 </svelte:head>
 
-<SettingsHeading title="Categories" />
+<MenuHeading title="Categories" />
 <Notice result={form} />
 
 {#if isAdding}
@@ -53,9 +53,7 @@
 		/>
 	</section>
 {:else}
-	<a href={resolve('/(app)/settings/categories?add=1')} class={primaryButtonClass}>
-		Add a category
-	</a>
+	<a href={resolve('/(app)/menu/categories?add=1')} class={primaryButtonClass}> Add a category </a>
 {/if}
 
 {#each groups as { title, categories } (title)}

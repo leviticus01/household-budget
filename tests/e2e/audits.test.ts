@@ -26,7 +26,7 @@ async function setStart(page: Page, amount: string) {
 
 /** Opens a new audit with this much in Northbank, and nothing in or owed on the others. */
 async function startAudit(page: Page, northbank: string) {
-	await page.goto('/settings/audits');
+	await page.goto('/menu/audits');
 	await page.getByRole('link', { name: 'Start an audit' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('New audit');
 	await expect(comparison(page)).toContainText('Enter every balance');
@@ -103,7 +103,7 @@ test('an audit with pending amounts updates the starting balance when accepted',
 
 	await page.getByRole('radio', { name: 'Accept: change it from $50,000 to $50,070' }).check();
 	await saveAudit(page);
-	await expect(page).toHaveURL(/\/settings\/audits\?open=\d+$/);
+	await expect(page).toHaveURL(/\/menu\/audits\?open=\d+$/);
 	await expect(saved(page).getByRole('link').first()).toBeInViewport();
 	await expect(saved(page)).toContainText('$70 more');
 	await expect(saved(page)).toContainText('By Alex · starting balance updated');
@@ -129,7 +129,7 @@ test('an audit with pending amounts updates the starting balance when accepted',
 test('declining keeps the starting balance, and discarding saves nothing', async ({ page }) => {
 	await signIn(page);
 	await setStart(page, '60000');
-	await page.goto('/settings/audits');
+	await page.goto('/menu/audits');
 	const before = await saved(page).getByRole('listitem').count();
 
 	await startAudit(page, '5');
@@ -153,7 +153,7 @@ test('declining keeps the starting balance, and discarding saves nothing', async
 	await page.goto('/month');
 	await expect(page.locator('#running-total')).toContainText('$60,000');
 
-	await page.goto('/settings/audits');
+	await page.goto('/menu/audits');
 	await saved(page).getByRole('link').first().click();
 	await page.getByRole('button', { name: 'Delete' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
@@ -186,7 +186,7 @@ test('figures that changed meanwhile are shown again before saving', async ({ pa
 		await count.uncheck();
 		await switchedOff;
 	}
-	await other.goto('/settings/audits/new');
+	await other.goto('/menu/audits/new');
 	await expect(comparison(other)).toContainText('Yours in Overview leaves it out');
 	await other.close();
 
@@ -196,13 +196,13 @@ test('figures that changed meanwhile are shown again before saving', async ({ pa
 	await expect(field(page, 'Northbank')).toHaveValue('5');
 	await expect(page.getByText('Yours in Overview leaves it out')).toHaveCount(0);
 	await saveAudit(page);
-	await expect(page).toHaveURL(/\/settings\/audits\?open=/);
+	await expect(page).toHaveURL(/\/menu\/audits\?open=/);
 });
 
 test('an audit keeps what was entered before scripts load', async ({ page }) => {
 	await signIn(page);
 	await delayScripts(page);
-	await page.goto('/settings/audits/new', { waitUntil: 'commit' });
+	await page.goto('/menu/audits/new', { waitUntil: 'commit' });
 	await field(page, 'Northbank').fill('123');
 	await page.getByRole('checkbox', { name: /^Overdrawn.*Northbank$/ }).check();
 	await page.getByRole('checkbox', { name: 'Audit pending groceries' }).check();
@@ -257,7 +257,7 @@ test('an unfinished audit is kept until it is discarded', async ({ page }) => {
 		page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true });
 	await tab('Month').click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('This month');
-	await tab('Settings').click();
+	await tab('Menu').click();
 	await expectKept();
 	await expect(accept).toBeChecked();
 	await page.reload();
@@ -272,7 +272,7 @@ test('an unfinished audit is kept until it is discarded', async ({ page }) => {
 		category: 'Grocery',
 		account: 'Northbank'
 	});
-	await page.goto('/settings/audits');
+	await page.goto('/menu/audits');
 	await page.getByRole('link', { name: 'Continue your audit' }).click();
 	await expectKept();
 	await expect(accept).not.toBeChecked();
@@ -287,7 +287,7 @@ test('an unfinished audit is kept until it is discarded', async ({ page }) => {
 	await field(page, 'Northbank').fill('7');
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await signIn(page, drew);
-	await page.goto('/settings/audits/new');
+	await page.goto('/menu/audits/new');
 	await page.waitForLoadState('networkidle');
 	await expect(field(page, 'Northbank')).toHaveValue('');
 });

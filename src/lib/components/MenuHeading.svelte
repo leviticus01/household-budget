@@ -6,7 +6,7 @@
 
 <div>
 	<a
-		href={resolve('/(app)/settings')}
+		href={resolve('/(app)/menu')}
 		class="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-lg pr-2 font-medium text-emerald-800 hover:underline dark:text-emerald-400"
 	>
 		<svg
@@ -21,7 +21,7 @@
 		>
 			<path d="M15 5l-7 7 7 7" />
 		</svg>
-		Settings
+		Menu
 	</a>
 	<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
 </div>

@@ -8,7 +8,7 @@
 	import Notice from '#lib/components/Notice.svelte';
 	import SavedSwitch from '#lib/components/SavedSwitch.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { cardClass, primaryButtonClass, secondaryButtonClass } from '#lib/components/styles.ts';
 	import { formatDay } from '#lib/domain/dates.ts';
@@ -22,7 +22,7 @@
 
 	type Item = PageProps['data']['expected'][number];
 
-	const PAGE = resolve('/(app)/settings/expected');
+	const PAGE = resolve('/(app)/menu/expected');
 
 	let showExpected = $state(untrack(() => data.preferences.showExpected));
 
@@ -78,10 +78,10 @@
 </script>
 
 <svelte:head>
-	<title>{pageTitle('Expected transactions')}</title>
+	<title>{pageTitle('Expected Transactions')}</title>
 </svelte:head>
 
-<SettingsHeading title="Expected transactions" />
+<MenuHeading title="Expected Transactions" />
 <Notice result={form} />
 
 <section class="{cardClass} p-4">
@@ -108,7 +108,7 @@
 		/>
 	</section>
 {:else}
-	<a href={resolve('/(app)/settings/expected?add=1')} class={primaryButtonClass}>
+	<a href={resolve('/(app)/menu/expected?add=1')} class={primaryButtonClass}>
 		Add an expected transaction
 	</a>
 {/if}

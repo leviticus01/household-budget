@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import { cardClass } from '#lib/components/styles.ts';
 	import { pageTitle } from '#lib/page-title.ts';
 	import type { Phrase } from '#lib/release-notes.ts';
@@ -18,7 +18,7 @@
 			</strong>{:else}{text}{/if}{/each}
 {/snippet}
 
-<SettingsHeading title="What's new" />
+<MenuHeading title="What's new" />
 
 {#each data.releases as { version, day, about, groups } (version)}
 	<section aria-labelledby="v{version}" class="{cardClass} flex flex-col gap-4 p-4">

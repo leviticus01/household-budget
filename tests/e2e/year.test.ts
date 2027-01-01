@@ -17,7 +17,7 @@ const item = (page: Page, inCard: string, name: string) =>
 		.filter({ hasText: new RegExp(`^\\s*${name}`) });
 
 async function setBudget(page: Page, year: number, name: string, amount: string, percent = false) {
-	await page.goto(`/settings/budgets?year=${year}`);
+	await page.goto(`/menu/budgets?year=${year}`);
 	await page.getByRole('link', { name: new RegExp(`^${name}`) }).click();
 	const form = page.getByRole('form', { name: `Budget for ${name}`, exact: true });
 	if (percent) {
@@ -218,7 +218,7 @@ test('the year works without JavaScript', async ({ browser }) => {
 test('the year as home screen, with advanced mode off', async ({ page }) => {
 	await signIn(page, robin);
 	await expect(page).toHaveURL('/month');
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	await field(page, 'Home screen').selectOption({ label: 'Year' });
 	await page.getByRole('switch', { name: 'Advanced mode' }).uncheck();
 	await save(page);

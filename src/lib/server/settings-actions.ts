@@ -13,7 +13,7 @@ export function archiveOrRestore(form: FormData, active: boolean, setActive: Set
 	if (result?.reason === 'used') {
 		return fail(400, {
 			problem:
-				"Expected transactions use it, so it can't be archived. Change or delete those in Settings first."
+				"Expected transactions use it, so it can't be archived. Change or delete those in Menu first."
 		});
 	}
 	return fail(404, { problem: 'That has already been deleted.' });

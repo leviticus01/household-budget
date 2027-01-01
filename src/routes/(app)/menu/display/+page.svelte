@@ -5,7 +5,7 @@
 	import Field from '#lib/components/Field.svelte';
 	import { FormSave } from '#lib/components/form-save.svelte.ts';
 	import Notice from '#lib/components/Notice.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import { cardClass, inputClass, primaryButtonClass } from '#lib/components/styles.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import {
@@ -57,7 +57,7 @@
 	<title>{pageTitle('Display')}</title>
 </svelte:head>
 
-<SettingsHeading title="Display" />
+<MenuHeading title="Display" />
 <p class="text-stone-600 dark:text-stone-400">Only for you, on all your devices.</p>
 <Notice result={save.problem ? { problem: save.problem } : form} />
 

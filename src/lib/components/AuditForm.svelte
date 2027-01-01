@@ -153,7 +153,7 @@
 		'This may not have been saved. Check your connection, then look for it in Audits.',
 		() => {
 			// Being sent to sign in again also ends a save, and must not lose the audit
-			if (location.pathname === resolve('/(app)/settings/audits')) forgetDraft();
+			if (location.pathname === resolve('/(app)/menu/audits')) forgetDraft();
 		}
 	);
 </script>
@@ -380,11 +380,7 @@
 			<button disabled={save.submitting} class="{primaryButtonClass} flex-1">
 				{save.submitting ? 'Saving…' : 'Save audit'}
 			</button>
-			<a
-				href={resolve('/(app)/settings/audits')}
-				onclick={forgetDraft}
-				class={secondaryButtonClass}
-			>
+			<a href={resolve('/(app)/menu/audits')} onclick={forgetDraft} class={secondaryButtonClass}>
 				Discard
 			</a>
 		</div>

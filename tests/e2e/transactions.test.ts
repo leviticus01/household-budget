@@ -35,13 +35,7 @@ const view = (page: Page, name: string) =>
 test('add an expense from the bottom bar', async ({ page }) => {
 	await signIn(page);
 	const nav = page.getByRole('navigation', { name: 'Main' });
-	await expect(nav.getByRole('link')).toHaveText([
-		'Month',
-		'Year',
-		'Add',
-		'Transactions',
-		'Settings'
-	]);
+	await expect(nav.getByRole('link')).toHaveText(['Month', 'Year', 'Add', 'Transactions', 'Menu']);
 	await nav.getByRole('link', { name: 'Add' }).click();
 	await expect(page).toHaveTitle('Add transaction · Household Budget');
 	await expect(field(page, 'Date')).toHaveValue(todayIn(TIME_ZONE));

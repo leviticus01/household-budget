@@ -2,7 +2,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { EMPTY_AUDIT } from '#lib/audit-form.ts';
 	import AuditForm from '#lib/components/AuditForm.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import { countsReimbursable } from '#lib/domain/preferences.ts';
 	import { pageTitle } from '#lib/page-title.ts';
 	import type { PageProps } from './$types';
@@ -19,7 +19,7 @@
 	<title>{pageTitle('New audit')}</title>
 </svelte:head>
 
-<SettingsHeading title="New audit" />
+<MenuHeading title="New audit" />
 
 <AuditForm
 	month={data.month}

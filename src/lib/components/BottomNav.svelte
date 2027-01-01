@@ -19,9 +19,9 @@
 	const current = (id: string) => (page.route.id === id ? 'page' : undefined);
 
 	/** Marks the tab on the pages below it too, though those aren't the page it links to. */
-	function currentSettings(): 'page' | 'true' | undefined {
+	function currentMenu(): 'page' | 'true' | undefined {
 		const id = page.route.id;
-		return id?.startsWith('/(app)/settings/') ? 'true' : current('/(app)/settings');
+		return id?.startsWith('/(app)/menu/') ? 'true' : current('/(app)/menu');
 	}
 
 	let places = $state.raw<TabPlaces>({});
@@ -45,8 +45,8 @@
 
 	/** Where a tab leads: where it was left, or its start before there is anything to return to. */
 	function hrefOf(tab: Tab): string {
-		// From a page inside Settings, its tab leads back up to the list
-		if (tab === '/settings' && tabOf(page.url.pathname) === tab) return tab;
+		// From a page inside Menu, its tab leads back up to the list
+		if (tab === '/menu' && tabOf(page.url.pathname) === tab) return tab;
 		return places[tab] ?? tab;
 	}
 
@@ -155,9 +155,9 @@
 				Transactions
 			</a>
 			<a
-				href={hrefOf('/settings')}
-				onclick={(event) => tap(event, '/settings')}
-				aria-current={currentSettings()}
+				href={hrefOf('/menu')}
+				onclick={(event) => tap(event, '/menu')}
+				aria-current={currentMenu()}
 				class={linkClass}
 			>
 				<svg
@@ -169,11 +169,9 @@
 					stroke-linecap="round"
 					aria-hidden="true"
 				>
-					<path d="M4 7h8M18 7h2M4 17h2M12 17h8" />
-					<circle cx="15" cy="7" r="2.5" />
-					<circle cx="9" cy="17" r="2.5" />
+					<path d="M4 6h16M4 12h16M4 18h16" />
 				</svg>
-				Settings
+				Menu
 			</a>
 		</div>
 	</div>

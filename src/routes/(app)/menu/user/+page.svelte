@@ -4,7 +4,7 @@
 	import Field from '#lib/components/Field.svelte';
 	import { FormSave } from '#lib/components/form-save.svelte.ts';
 	import Notice from '#lib/components/Notice.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import { cardClass, inputClass, primaryButtonClass } from '#lib/components/styles.ts';
 	import { pageTitle } from '#lib/page-title.ts';
 	import type { PageProps } from './$types';
@@ -26,10 +26,10 @@
 </script>
 
 <svelte:head>
-	<title>{pageTitle('Password')}</title>
+	<title>{pageTitle('User')}</title>
 </svelte:head>
 
-<SettingsHeading title="Password" />
+<MenuHeading title="User" />
 <Notice result={save.problem ? { problem: save.problem } : form} />
 
 <form
@@ -37,6 +37,7 @@
 	class="{cardClass} flex flex-col gap-4 p-4"
 	{@attach fromAction(enhance, () => save.submit)}
 >
+	<h2 class="text-lg font-medium">Password</h2>
 	<!-- Tells password managers whose password this is -->
 	<input type="text" autocomplete="username" value={data.username} readonly hidden />
 	<Field label="Current password" error={form?.errors?.currentPassword}>

@@ -21,7 +21,7 @@ async function confirm(page: Page, verb: string) {
 }
 
 async function addAccount(page: Page, name: string, type: string) {
-	await page.goto('/settings/accounts');
+	await page.goto('/menu/accounts');
 	await page.getByRole('link', { name: 'Add an account' }).click();
 	await field(page, 'Name').fill(name);
 	await field(page, 'Type').selectOption({ label: type });
@@ -30,7 +30,7 @@ async function addAccount(page: Page, name: string, type: string) {
 }
 
 async function addCategory(page: Page, name: string, type = 'Expense') {
-	await page.goto('/settings/categories');
+	await page.goto('/menu/categories');
 	await page.getByRole('link', { name: 'Add a category' }).click();
 	await field(page, 'Name').fill(name);
 	await field(page, 'Type').selectOption({ label: type });
@@ -43,37 +43,68 @@ const yearForm = (page: Page, name: string) =>
 const monthForm = (page: Page, name: string) =>
 	page.getByRole('form', { name: `Budget for one month of ${name}`, exact: true });
 
-test('Settings opens from the bottom bar, and every page fits a narrow phone', async ({ page }) => {
+test('Menu opens from the bottom bar, and every page fits a narrow phone', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 640 });
 	await signIn(page);
-	const tab = page
-		.getByRole('navigation', { name: 'Main' })
-		.getByRole('link', { name: 'Settings' });
+	const tab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Menu' });
 	await tab.click();
-	await expect(page).toHaveTitle('Settings · Household Budget');
+	await expect(page).toHaveTitle('Menu · Household Budget');
 	const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 	await expect(page.getByText(`Version ${version}`, { exact: true })).toBeVisible();
 	await expect(tab).toHaveAttribute('aria-current', 'page');
 	expect(await overflow(page)).toBe(0);
+	for (const [name, items] of [
+		[
+			'Finances',
+			['Categories', 'Accounts', 'Plan Budget Amounts', 'Expected Transactions', 'Audits']
+		],
+		['Settings', ['Display', 'User']],
+		['About', ["What's new", 'User guide']]
+	] as const) {
+		await expect(group(page, name).getByRole('link')).toHaveText(
+			items.map((item) => new RegExp(`^\\s*${item}`))
+		);
+	}
+	await expect(rowLink(page, 'User guide')).toHaveAttribute(
+		'href',
+		`https://github.com/leviticus01/household-budget/blob/v${version}/docs/using.md`
+	);
 	for (const [link, title] of [
-		['Budgets', /budgets$/],
 		['Categories', 'Categories'],
 		['Accounts', 'Accounts'],
+		['Plan Budget Amounts', 'Plan Budget Amounts'],
+		['Expected Transactions', 'Expected Transactions'],
 		['Audits', 'Audits'],
 		['Display', 'Display'],
-		['Password', 'Password'],
+		['User', 'User'],
 		["What's new", "What's new"]
 	] as const) {
-		await rowLink(page, link).click();
+		// The first, because "User guide" also starts with "User"
+		await rowLink(page, link).first().click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
 		await expect(tab).toHaveAttribute('aria-current', 'true');
 		expect(await overflow(page), link).toBe(0);
-		await page.getByRole('main').getByRole('link', { name: 'Settings', exact: true }).click();
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+		await page.getByRole('main').getByRole('link', { name: 'Menu', exact: true }).click();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Menu');
 	}
 });
 
-test('settings pages need sign-in', async ({ page }) => {
+test('addresses from before 1.2.0 lead to the same pages', async ({ page }) => {
+	await page.goto('/settings/budgets?year=2031');
+	await expect(page).toHaveURL('/login');
+	await signIn(page);
+	for (const [old, now] of [
+		['/settings', '/menu'],
+		['/settings/password', '/menu/user'],
+		['/settings/audits/new', '/menu/audits/new'],
+		['/settings/budgets?year=2031&edit=1', '/menu/budgets?year=2031&edit=1']
+	]) {
+		await page.goto(old);
+		await expect(page).toHaveURL(now);
+	}
+});
+
+test('menu pages need sign-in', async ({ page }) => {
 	for (const path of [
 		'',
 		'/accounts',
@@ -82,10 +113,11 @@ test('settings pages need sign-in', async ({ page }) => {
 		'/audits',
 		'/audits/new',
 		'/display',
-		'/password',
+		'/expected',
+		'/user',
 		'/whats-new'
 	]) {
-		await page.goto(`/settings${path}`);
+		await page.goto(`/menu${path}`);
 		await expect(page).toHaveURL('/login');
 	}
 });
@@ -114,7 +146,7 @@ test('a card is added, changed, archived and restored', async ({ page }) => {
 	await expect(card).toContainText('Money out $40');
 	await expect(card).not.toContainText('balance');
 
-	await page.goto('/settings/accounts');
+	await page.goto('/menu/accounts');
 	await rowLink(page, 'Test Card X').click();
 	await expect(field(page, 'Type').locator('option')).toHaveText(['Credit card']);
 	await expect(page.getByRole('button', { name: 'Delete' })).toBeHidden();
@@ -130,7 +162,7 @@ test('a card is added, changed, archived and restored', async ({ page }) => {
 	await page.goto('/transactions/new');
 	await expect(option).toHaveCount(0);
 
-	await page.goto('/settings/accounts');
+	await page.goto('/menu/accounts');
 	await rowLink(page, 'Test Card X').click();
 	await confirm(page, 'Restore');
 	await expect(group(page, 'Your accounts')).toContainText('Test Card X');
@@ -175,7 +207,7 @@ test('a category is added, refused a taken name, and locked once used', async ({
 		category: 'Test Vet',
 		account: 'Northbank'
 	});
-	await page.goto('/settings/categories');
+	await page.goto('/menu/categories');
 	await rowLink(page, 'Test Vet').click();
 	await expect(page.getByText("This can't change, because it is in use.")).toBeVisible();
 	await expect(field(page, 'Type')).toBeHidden();
@@ -208,7 +240,7 @@ test('budget changes show on the month page', async ({ page }) => {
 		await expect(budget).toContainText(`$0 of ${amount} spent`);
 	};
 
-	await page.goto('/settings/budgets?year=2031');
+	await page.goto('/menu/budgets?year=2031');
 	await expect(rowLink(page, 'Test Garden')).toContainText('No budget');
 	await rowLink(page, 'Test Garden').click();
 	await yearForm(page, 'Test Garden').getByLabel('Amount').fill('100');
@@ -218,7 +250,7 @@ test('budget changes show on the month page', async ({ page }) => {
 	await planned('2031-01', '$100');
 
 	// One month of its own
-	await page.goto('/settings/budgets?year=2031');
+	await page.goto('/menu/budgets?year=2031');
 	await rowLink(page, 'Test Garden').click();
 	await monthForm(page, 'Test Garden').getByLabel('Amount').fill('300');
 	await monthForm(page, 'Test Garden').getByLabel('Month').selectOption({ label: 'August' });
@@ -238,7 +270,7 @@ test('budget changes show on the month page', async ({ page }) => {
 	await planned('2031-06', '$150');
 	await planned('2031-08', '$300');
 
-	await page.goto('/settings/budgets?year=2031');
+	await page.goto('/menu/budgets?year=2031');
 	await rowLink(page, 'Test Garden').click();
 	await page.getByRole('button', { name: "Remove August's own budget" }).click();
 	await expect(status(page)).toHaveText("Removed Test Garden's own budget for August 2031: $300.");
@@ -252,7 +284,7 @@ test('budget totals follow each change, by month and by year', async ({ page }) 
 	await page.setViewportSize({ width: 320, height: 640 });
 	const total = (name: string) => group(page, 'Totals').getByRole('row', { name });
 	const budget = async (name: string, size: string, isPercent = false) => {
-		await page.goto('/settings/budgets?year=2044');
+		await page.goto('/menu/budgets?year=2044');
 		await rowLink(page, name).click();
 		const form = yearForm(page, name);
 		if (isPercent) {
@@ -262,7 +294,7 @@ test('budget totals follow each change, by month and by year', async ({ page }) 
 		await save(page);
 		await expect(status(page)).toContainText(`Saved ${name}`);
 	};
-	await page.goto('/settings/budgets?year=2044');
+	await page.goto('/menu/budgets?year=2044');
 	await expect(total('Expenses')).toHaveText(/Expenses\s*\$0\s*\$0/);
 
 	await budget('Salary', '15000');
@@ -293,7 +325,7 @@ test('a percent budget keeps earlier months following income', async ({ page }) 
 	await add(page, { ...pay, date: '2022-02-05', description: 'Settings pay February' });
 
 	const form = yearForm(page, 'Test Pledge');
-	await page.goto('/settings/budgets?year=2022');
+	await page.goto('/menu/budgets?year=2022');
 	await rowLink(page, 'Test Pledge').click();
 	await form.getByLabel('Budget as').selectOption({ label: 'A percent of income' });
 	await form.getByLabel('Percent').fill('110');
@@ -320,7 +352,7 @@ test('a percent budget keeps earlier months following income', async ({ page }) 
 
 test('income offers no percentage', async ({ page }) => {
 	await signIn(page);
-	await page.goto('/settings/budgets?year=2036');
+	await page.goto('/menu/budgets?year=2036');
 	await rowLink(page, 'Salary').click();
 	await expect(yearForm(page, 'Salary').getByLabel('Amount')).toBeVisible();
 	await expect(page.getByLabel('Budget as')).toHaveCount(0);
@@ -330,7 +362,7 @@ test('last year’s budgets are copied without replacing any', async ({ page }) 
 	await signIn(page);
 	for (const name of ['Test Copy A', 'Test Copy B']) {
 		await addCategory(page, name);
-		await page.goto('/settings/budgets?year=2033');
+		await page.goto('/menu/budgets?year=2033');
 		await rowLink(page, name).click();
 		await yearForm(page, name).getByLabel('Amount').fill('70');
 		await save(page);
@@ -357,7 +389,7 @@ test('cards start as that person chose, whatever their order', async ({ page, br
 	await signIn(page, kim);
 	const income = (on: Page) => group(on, 'Income').getByRole('listitem').first();
 	await expect(income(page)).toBeVisible();
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	await startsOpen(page, 'month').getByRole('switch', { name: 'Income' }).uncheck();
 	await save(page);
 	await expect(status(page)).toContainText('Saved.');
@@ -395,7 +427,7 @@ test('the year’s cards start as that person chose, whatever their order', asyn
 	const income = (on: Page) => group(on, 'Income').getByRole('listitem').first();
 	await page.goto('/year?year=2042');
 	await expect(table(page)).toBeVisible();
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	const choices = startsOpen(page, 'year').getByRole('switch');
 	await expect(choices).toHaveCount(6);
 	// The month page has an Income card too
@@ -423,7 +455,7 @@ test('the year’s cards start as that person chose, whatever their order', asyn
 	await expect(page.getByRole('heading', { level: 2 }).nth(4)).toHaveText('Monthly summary');
 	await expect(table(page)).toBeHidden();
 	await expect(income(page)).toBeHidden();
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	await expect(startsOpen(page, 'year').getByRole('switch', { checked: false })).toHaveCount(2);
 
 	const other = await browser.newPage();
@@ -436,7 +468,7 @@ test('the year’s cards start as that person chose, whatever their order', asyn
 test('expenses show what is left, spent or used on the month and year', async ({ page }) => {
 	await signIn(page, jo);
 	// Its own year, with a budget of $100 a month
-	await page.goto('/settings/budgets?year=2021');
+	await page.goto('/menu/budgets?year=2021');
 	await rowLink(page, 'Travel').click();
 	await yearForm(page, 'Travel').getByLabel('Amount').fill('100');
 	await save(page);
@@ -451,7 +483,7 @@ test('expenses show what is left, spent or used on the month and year', async ({
 	const onMonth = group(page, 'Expenses').getByRole('link', { name: 'Travel' });
 	const onYear = group(page, 'Expenses').getByRole('listitem').filter({ hasText: 'Travel' });
 	const choose = async (label: string) => {
-		await page.goto('/settings/display');
+		await page.goto('/menu/display');
 		await field(page, 'Show expenses as').selectOption({ label });
 		await save(page);
 		await expect(status(page)).toHaveText('Saved.');
@@ -479,7 +511,7 @@ test('expenses show what is left, spent or used on the month and year', async ({
 		await expect(onYear).toContainText(year);
 		expect(await overflow(page)).toBe(0);
 	}
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	await expect(field(page, 'Show expenses as').locator('option:checked')).toHaveText('% used');
 });
 
@@ -525,7 +557,7 @@ test('theme, home screen and advanced mode are each person’s own', async ({ pa
 	await switchedOff;
 	await expect(overview).toContainText('$900');
 
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	await field(page, 'Theme').selectOption({ label: 'Dark' });
 	await field(page, 'Home screen').selectOption({ label: 'Transactions' });
 	await page.getByRole('switch', { name: 'Advanced mode' }).uncheck();
@@ -534,7 +566,7 @@ test('theme, home screen and advanced mode are each person’s own', async ({ pa
 	// It changes at once, and is already there when a page loads
 	await expect.poll(() => background(page)).not.toBe(light);
 	const dark = await background(page);
-	const html = await (await page.request.get('/settings/display')).text();
+	const html = await (await page.request.get('/menu/display')).text();
 	expect(html).toContain('data-theme="dark"');
 
 	await page.goto('/month?month=2032-01');
@@ -558,7 +590,7 @@ test('theme, home screen and advanced mode are each person’s own', async ({ pa
 	await expect(page).toHaveURL('/transactions');
 
 	// Light wins over a dark device, and the login page goes back to following the device
-	await page.goto('/settings/display');
+	await page.goto('/menu/display');
 	await field(page, 'Theme').selectOption({ label: 'Light' });
 	await save(page);
 	await expect.poll(() => background(page)).toBe(light);
@@ -580,7 +612,7 @@ test('changing a password signs out other devices', async ({ page, browser }) =>
 	const other = await browser.newPage();
 	await signIn(other, pat);
 	await signIn(page, pat);
-	await page.goto('/settings/password');
+	await page.goto('/menu/user');
 	const change = async (current: string, next: string, again = next) => {
 		await field(page, 'Current password').fill(current);
 		await field(page, 'New password').fill(next);
@@ -597,7 +629,7 @@ test('changing a password signs out other devices', async ({ page, browser }) =>
 	await expect(field(page, 'Current password')).toHaveValue('');
 
 	await page.reload();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Password');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('User');
 	await other.reload();
 	await expect(other).toHaveURL('/login');
 	await submitLogin(other, pat.username, pat.password);
@@ -609,7 +641,7 @@ test('changing a password signs out other devices', async ({ page, browser }) =>
 test('settings forms keep what was typed before scripts load', async ({ page }) => {
 	await signIn(page);
 	await delayScripts(page);
-	await page.goto('/settings/accounts?add=1', { waitUntil: 'commit' });
+	await page.goto('/menu/accounts?add=1', { waitUntil: 'commit' });
 	await field(page, 'Name').fill('Typed early');
 	await field(page, 'Type').selectOption({ label: 'External' });
 	await page.waitForLoadState('networkidle');
@@ -621,14 +653,14 @@ test('settings forms work without JavaScript', async ({ browser }) => {
 	const page = await browser.newPage({ javaScriptEnabled: false });
 	await signIn(page);
 	await addCategory(page, 'Test Plain');
-	await page.goto('/settings/categories?add=1');
+	await page.goto('/menu/categories?add=1');
 	await field(page, 'Name').fill('Test Plain');
 	await field(page, 'Type').selectOption({ label: 'Expense' });
 	await save(page);
 	await expect(page.getByText('There is already a category')).toBeVisible();
 	await expect(field(page, 'Name')).toHaveValue('Test Plain');
 
-	await page.goto('/settings/budgets?year=2038');
+	await page.goto('/menu/budgets?year=2038');
 	await rowLink(page, 'Test Plain').click();
 	await yearForm(page, 'Test Plain').getByLabel('Amount').fill('lots');
 	await save(page);
@@ -641,7 +673,7 @@ test('settings forms work without JavaScript', async ({ browser }) => {
 
 test('What’s new shows the notes for every version, newest first', async ({ page }) => {
 	await signIn(page);
-	await page.goto('/settings/whats-new');
+	await page.goto('/menu/whats-new');
 	const versions = [...readFileSync('CHANGELOG.md', 'utf8').matchAll(/^## (\S+)/gm)];
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText(
 		versions.map(([, version]) => `Version ${version}`)

@@ -7,7 +7,7 @@
 	import Notice from '#lib/components/Notice.svelte';
 	import PlanForm from '#lib/components/PlanForm.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
-	import SettingsHeading from '#lib/components/SettingsHeading.svelte';
+	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import StepLink from '#lib/components/StepLink.svelte';
 	import { cardClass, secondaryButtonClass } from '#lib/components/styles.ts';
@@ -22,7 +22,7 @@
 
 	type Row = PageProps['data']['rows'][number];
 
-	const page = $derived(resolve(`/(app)/settings/budgets?year=${data.year}`));
+	const page = $derived(resolve(`/(app)/menu/budgets?year=${data.year}`));
 
 	const monthNames = Array.from(
 		{ length: 12 },
@@ -91,20 +91,20 @@
 </script>
 
 <svelte:head>
-	<title>{pageTitle(`${data.year} budgets`)}</title>
+	<title>{pageTitle(`Plan Budget Amounts ${data.year}`)}</title>
 </svelte:head>
 
 {#snippet step(year: number | null, label: string, direction: 'back' | 'forward')}
 	{#if year}
 		<StepLink
-			href={resolve(`/(app)/settings/budgets?year=${year}`)}
+			href={resolve(`/(app)/menu/budgets?year=${year}`)}
 			label="{label}, {year}"
 			{direction}
 		/>
 	{/if}
 {/snippet}
 
-<SettingsHeading title="{data.year} budgets" />
+<MenuHeading title="Plan Budget Amounts" />
 <nav aria-label="Year" class="flex items-center justify-between gap-3">
 	{@render step(data.beside.previous, 'Previous year', 'back')}
 	<span class="mx-auto text-lg font-medium tabular-nums">{data.year}</span>
