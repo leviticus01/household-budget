@@ -12,6 +12,14 @@ Before 1.0.0, a minor version may also need something done by hand. It says so h
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
 
+## 1.1.1 (2027-01-01)
+
+The app itself works as before, and the database doesn't change.
+
+### Fixed
+
+- The installer stops if the server already runs Household Budget from another folder. Before, it could replace that app with an empty one. It now says where the other one is and what to do, and changes nothing.
+
 ## 1.1.0 (2026-12-30)
 
 The first public version. Anyone can now install the app on their own Ubuntu server.

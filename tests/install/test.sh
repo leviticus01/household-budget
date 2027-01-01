@@ -16,11 +16,28 @@ login() { # address, origin, password, then more for curl
 	curl -ks -o /dev/null -w '%{http_code}' "$@" -H 'Accept: text/html' -H "Origin: $origin" --data-urlencode username=casey \
 		--data-urlencode "password=$password" "$address/login"
 }
+other_state() { docker inspect -f '{{.Id}} {{.State.Status}} {{.State.StartedAt}}' household-budget-other-1; }
+refuses_other() { # running or stopped
+	local before; before=$(other_state)
+	if bash ../../deploy/install.sh </dev/null >"$WORK/out" 2>&1; then fail "should stop for a $1 setup in another folder"; fi
+	check "stops for a $1 setup in another folder" grep -qx "from $WORK/other. Nothing was changed." "$WORK/out"
+	check 'and leaves it alone' same "$(other_state)" "$before"
+	check 'and makes no folder' test ! -e "$BUDGET_DIR"
+}
 PERSON='["Add a person now?","y"],["Username:","casey"],["Display name:","Casey"],["Password (hidden):","a long password"],["Password again:","a long password"],["Add another","n"]'
 
 test_tailscale() {
 	install -m 755 tailscale /usr/local/bin/tailscale
 	export BUDGET_DIR=/opt/household-budget
+	mkdir "$WORK/other"
+	printf 'name: household-budget\nservices:\n  other:\n    image: %s:1\n    init: true\n    command: [sleep, infinity]\n' "$BUDGET_IMAGE" >"$WORK/other/compose.yml"
+	(cd "$WORK/other" && docker compose up -d >/dev/null 2>&1)
+	refuses_other running
+	(cd "$WORK/other" && docker compose stop >/dev/null 2>&1)
+	refuses_other stopped
+	# The command that the message gives
+	check 'the other setup can be removed' docker compose -p household-budget down
+
 	echo "[[\"Choose 1 or 2\",\"\"],[\"Time zone\",\"Nowhere/Else\"],[\"Time zone\",\"America/Denver\"],$PERSON,[\"every Sunday\",\"y\"]]" >"$WORK/a"
 	check 'installs' python3 answer.py "$WORK/a" bash ../../deploy/install.sh
 	cd "$BUDGET_DIR"
@@ -43,6 +60,8 @@ test_tailscale() {
 	echo '[["Continue?","y"],["Add a person now?","n"]]' >"$WORK/a"
 	check 'can be run again' python3 answer.py "$WORK/a" bash ../../deploy/install.sh
 	check 'and keeps the secret' same "$(grep SESSION_SECRET $BUDGET_DIR/.env)" "$secret"
+	ln -s "$BUDGET_DIR" "$WORK/link"
+	check 'knows its own folder through a link' env BUDGET_DIR="$WORK/link/" python3 answer.py "$WORK/a" bash ../../deploy/install.sh
 
 	echo '=== Update'
 	# Images that exist only here can't be downloaded, so this skips that part of update.sh

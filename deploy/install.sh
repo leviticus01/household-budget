@@ -70,6 +70,27 @@ check_docker() {
 		die "Docker Compose is $version, and 2.24.4 or newer is needed. Update Docker, then run this again."
 }
 
+# Docker tells setups apart by project name, which compose.yml sets. Another folder's containers with
+# the same name would be replaced by this app, so this stops before that.
+check_other_setup() {
+	local list id folder
+	list=$(docker ps -a --filter label=com.docker.compose.project=household-budget \
+		--format '{{.ID}} {{.Label "com.docker.compose.project.working_dir"}}') ||
+		die "Couldn't list Docker's containers."
+	while read -r id folder; do
+		[[ -n $id ]] || continue
+		[[ -z $folder || $(readlink -m -- "$folder") != "$(readlink -m -- "$DIR")" ]] || continue
+		die "Household Budget, or another app with the same Docker project name, is already set up
+from ${folder:-another folder}. Nothing was changed.
+
+To keep using it, leave it as it is and update it the way it was set up.
+
+To replace it, back it up first and copy the backup somewhere safe. Then remove only its containers
+with \"sudo docker compose -p household-budget down\", and run this again. Don't add -v, and keep its
+folder: the budget is in there. The new app starts with an empty budget unless you restore the backup."
+	done <<<"$list"
+}
+
 get_files() {
 	say 'Downloading the app...'
 	docker pull -q "$IMAGE:$VERSION" || docker image inspect "$IMAGE:$VERSION" >/dev/null 2>&1 ||
@@ -283,6 +304,7 @@ main() {
 	umask 022
 
 	check_docker
+	check_other_setup
 	if [[ -e $DIR/.env ]]; then
 		say "Continuing with the settings in $DIR/.env. To update the app instead, run: sudo $DIR/update.sh"
 		yes 'Continue?' y || exit 0
