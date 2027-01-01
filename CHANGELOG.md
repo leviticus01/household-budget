@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version, newest first. The running version is at the bottom of **Settings**.
+What changed in each version, newest first. The running version is at the bottom of **Menu**.
 
 Versions follow [Semantic Versioning](https://semver.org), read this way for an app:
 
@@ -11,6 +11,24 @@ Versions follow [Semantic Versioning](https://semver.org), read this way for an 
 Before 1.0.0, a minor version may also need something done by hand. It says so here if it does. 1.0.0 is the version that meets the definition of done in [architecture.md](architecture.md).
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
+
+## 1.2.0 (2027-01-01)
+
+The database doesn't change.
+
+### Added
+
+- When you add a repayment in Reimbursable, the app offers to tick the expense it paid back, which takes that expense off To-Do. It looks for the same amount in the same category. If several expenses match, it lists them all. Nothing is ticked unless you choose it.
+- **User guide**, in Menu, opens the guide to the app on GitHub. It needs the internet.
+
+### Changed
+
+- The **Settings** tab is now **Menu**, in three groups: Finances, Settings and About. **Budgets** is now called **Plan Budget Amounts**, and **Password** is under **User**.
+- The addresses of these pages start with `/menu` instead of `/settings`. Saved links to the old ones keep working until version 2.0.0.
+
+### Fixed
+
+- When the app asks whether a transaction you added is an expected one, the question is now on the screen. Before, the page could open further down, past it.
 
 ## 1.1.2 (2027-01-01)
 
