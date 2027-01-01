@@ -64,6 +64,10 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - Change accounts, categories and budgets only through their files in `services/`. They hold the locks on used ones, and remove budgets a category can no longer have.
 - The Menu pages were at `/settings` before 1.2.0. `src/routes/settings` redirects those addresses. Remove it, and its end-to-end test, in 2.0.0. The `settings` names left in the code, such as `settings-forms.ts` and the Playwright group, are only names.
 - The desktop layout starts at Tailwind's `lg` (64rem, 1024 px). `SideMenu` and `BottomNav` are both always on the page, with one hidden by CSS, so neither may repeat an id or text that a phone test expects once. Desktop tests go in `desktop.test.ts`, with the user `max`.
+- Most of the desktop layout is CSS. Where a page is built differently, ask `useWideWindow`; the server's first guess comes from the `wide` cookie. Without scripts, pages are the phone's.
+- Filters in an address are defined once, in `src/lib/transaction-search.ts`, for the phone's Search, the desktop table, the links and the CSV. Several values are joined with commas. One that only the desktop sets goes in `DESKTOP_ONLY` in `TransactionFilters.svelte`, or the phone would drop it without saying so.
+- `SidePanel` belongs to the layout, so its forms may post to another page than the one shown. They pass `inPlace`, which keeps the result away from that page's `form`. Anything that could replace its form must go through `SidePanel`, which asks before dropping changes.
+- Keys that open a dialog need `preventDefault`. Otherwise the same press of Escape closes it again.
 - `/` only redirects to the person's home screen. Link to the month page as `/month`.
 - The `dark:` classes follow `data-theme` on `<html>`, set in `hooks.server.ts`. Don't use `prefers-color-scheme` directly.
 - Show a surplus with `surplusOf`, never `surplusCents` alone: it adds Reimbursable unless that person switched it off. Get that choice from `countsReimbursable`, which is always true while that switch is hidden (`showReimbursableSwitch`).

@@ -1,14 +1,31 @@
-import { and, asc, count, desc, eq, gt, gte, inArray, lte, or, sql, type SQL } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/sqlite-core';
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	gt,
+	gte,
+	inArray,
+	lt,
+	lte,
+	not,
+	or,
+	sql,
+	type SQL
+} from 'drizzle-orm';
+import { alias, type AnySQLiteColumn } from 'drizzle-orm/sqlite-core';
 import { monthBounds, parseDate, type YearMonth } from '../../domain/dates.ts';
 import {
 	canBeReimbursed,
 	canMoveBetween,
 	canUseAccount,
 	findRepaid,
+	inAndOut,
 	isReimbursable,
 	movesMoney
 } from '../../domain/transactions.ts';
+import type { FlagFilter, Sort } from '../../transaction-search.ts';
 import type { Db } from '../db/connection.ts';
 import { accounts, categories, transactions, users } from '../db/schema.ts';
 
@@ -227,11 +244,18 @@ export interface TransactionFilters {
 	/** The first and last dates to include, as YYYY-MM-DD. */
 	from?: string | null;
 	to?: string | null;
-	/** Matches either side of a transfer. */
-	accountId?: number | null;
-	categoryId?: number | null;
+	/** In any of these, on either side of a transfer. Empty means all, as it does for the others. */
+	accountIds?: number[];
+	categoryIds?: number[];
+	/** Entered by any of these people. */
+	addedByIds?: number[];
+	/** With any of these. */
+	flags?: FlagFilter[];
 	/** Looked for in descriptions and notes. */
 	text?: string;
+	/** Looked for in one of them only. */
+	description?: string;
+	notes?: string;
 	/** The size of the amount, whether money went out or came in. */
 	minCents?: number | null;
 	maxCents?: number | null;
@@ -240,18 +264,18 @@ export interface TransactionFilters {
 	reimbursed?: boolean | null;
 	/** Pending, or a cost still to be paid back. */
 	isToDo?: boolean;
-	oldestFirst?: boolean;
+	/** Newest first unless it says otherwise. */
+	sort?: Sort;
 }
 
 const toAccounts = alias(accounts, 'to_accounts');
 
 /**
- * Newest first unless asked otherwise, with the names needed to show each one, and how many match in
+ * Newest first unless sorted otherwise, with the names needed to show each one, and how many match in
  * total. Without a limit it lists them all.
  */
 export function listTransactions(db: Db, filters: TransactionFilters, limit = -1) {
 	const where = and(...conditions(db, filters));
-	const order = filters.oldestFirst ? asc : desc;
 	const rows = db
 		.select({
 			id: transactions.id,
@@ -279,7 +303,7 @@ export function listTransactions(db: Db, filters: TransactionFilters, limit = -1
 		.innerJoin(users, eq(users.id, transactions.createdBy))
 		.leftJoin(toAccounts, eq(toAccounts.id, transactions.toAccountId))
 		.where(where)
-		.orderBy(order(transactions.date), order(transactions.id))
+		.orderBy(...orderOf(filters.sort))
 		.limit(limit)
 		.all();
 	return { rows, total: countTransactions(db, filters) };
@@ -300,7 +324,10 @@ export function findRepaidBy(db: Db, transactionId: number): TransactionRow[] {
 		.get();
 	if (!repayment) return [];
 	const { categoryId } = repayment;
-	return findRepaid(repayment, listTransactions(db, { categoryId, reimbursed: false }).rows);
+	return findRepaid(
+		repayment,
+		listTransactions(db, { categoryIds: [categoryId], reimbursed: false }).rows
+	);
 }
 
 /** How many transactions match. */
@@ -312,7 +339,8 @@ export function countTransactions(db: Db, filters: TransactionFilters): number {
 export type TransactionRow = ReturnType<typeof listTransactions>['rows'][number];
 
 function conditions(db: Db, filters: TransactionFilters) {
-	const { month, from, to, accountId, categoryId, text } = filters;
+	const { month, from, to, text, description, notes } = filters;
+	const { accountIds = [], categoryIds = [], addedByIds = [], flags = [] } = filters;
 	const { minCents, maxCents, pending, reimbursed, isToDo } = filters;
 	const found: (SQL | undefined)[] = [];
 	// The same rule as `canBeReimbursed`
@@ -341,18 +369,91 @@ function conditions(db: Db, filters: TransactionFilters) {
 		const { first, last } = monthBounds(month);
 		found.push(gte(transactions.date, first), lte(transactions.date, last));
 	}
-	if (accountId) {
-		found.push(or(eq(transactions.accountId, accountId), eq(transactions.toAccountId, accountId)));
-	}
-	if (categoryId) found.push(eq(transactions.categoryId, categoryId));
-	if (text) {
-		// % and _ are wildcards in LIKE, so escape them to search for the characters themselves
-		const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+	if (accountIds.length > 0) {
 		found.push(
-			sql`(${transactions.description} like ${pattern} escape '\\' or ${transactions.notes} like ${pattern} escape '\\')`
+			or(inArray(transactions.accountId, accountIds), inArray(transactions.toAccountId, accountIds))
 		);
 	}
+	if (categoryIds.length > 0) found.push(inArray(transactions.categoryId, categoryIds));
+	if (addedByIds.length > 0) found.push(inArray(transactions.createdBy, addedByIds));
+	if (flags.length > 0) {
+		const isPending = eq(transactions.pending, true);
+		const isReimbursed = eq(transactions.reimbursed, true);
+		const isBack = lt(transactions.amountCents, 0);
+		const tests: Record<FlagFilter, SQL | undefined> = {
+			pending: isPending,
+			owed: isOwed,
+			reimbursed: isReimbursed,
+			back: isBack,
+			none: not(or(isPending, isReimbursed, isBack)!)
+		};
+		found.push(or(...flags.map((flag) => tests[flag])));
+	}
+	if (text) found.push(or(has(transactions.description, text), has(transactions.notes, text)));
+	if (description) found.push(has(transactions.description, description));
+	if (notes) found.push(has(transactions.notes, notes));
 	return found;
+}
+
+function has(column: AnySQLiteColumn, text: string): SQL {
+	// % and _ are wildcards in LIKE, so escape them to search for the characters themselves
+	const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+	return sql`${column} like ${pattern} escape '\\'`;
+}
+
+/** Rows that are equal in the chosen order are newest first. */
+function orderOf(sort: Sort = 'newest'): SQL[] {
+	const newest = [desc(transactions.date), desc(transactions.id)];
+	const size = sql`abs(${transactions.amountCents})`;
+	const name = (column: AnySQLiteColumn) => sql`${column} collate nocase`;
+	const flagged = sql`(${transactions.pending} or ${transactions.reimbursed} or ${transactions.amountCents} < 0)`;
+	// Transactions without notes come last either way
+	const noNotes = sql`${transactions.notes} is null`;
+	const orders: Record<Sort, SQL[]> = {
+		newest: [],
+		oldest: [asc(transactions.date), asc(transactions.id)],
+		largest: [desc(size)],
+		smallest: [asc(size)],
+		description: [asc(name(transactions.description))],
+		'description-z': [desc(name(transactions.description))],
+		category: [asc(name(categories.name))],
+		'category-z': [desc(name(categories.name))],
+		account: [asc(name(accounts.name))],
+		'account-z': [desc(name(accounts.name))],
+		flags: [desc(flagged)],
+		'flags-last': [asc(flagged)],
+		notes: [asc(noNotes), asc(name(transactions.notes))],
+		'notes-z': [asc(noNotes), desc(name(transactions.notes))],
+		by: [asc(name(users.displayName))],
+		'by-z': [desc(name(users.displayName))]
+	};
+	return [...orders[sort], ...newest];
+}
+
+/** What all the transactions that match add up to, however many of them are listed. */
+export function totalTransactions(db: Db, filters: TransactionFilters) {
+	const rows = db
+		.select({
+			kind: categories.kind,
+			amountCents: transactions.amountCents,
+			accountType: accounts.type
+		})
+		.from(transactions)
+		.innerJoin(categories, eq(categories.id, transactions.categoryId))
+		.innerJoin(accounts, eq(accounts.id, transactions.accountId))
+		.where(and(...conditions(db, filters)))
+		.all();
+	return inAndOut(rows);
+}
+
+/** Everyone who entered a transaction, deleted users included, for the Added by filter. */
+export function listPeople(db: Db): { id: number; name: string }[] {
+	return db
+		.selectDistinct({ id: users.id, name: users.displayName })
+		.from(users)
+		.innerJoin(transactions, eq(transactions.createdBy, users.id))
+		.orderBy(asc(users.displayName), asc(users.id))
+		.all();
 }
 
 /** The months that have transactions, as YYYY-MM, newest first. */

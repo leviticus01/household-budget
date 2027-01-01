@@ -19,6 +19,10 @@ const TABS = {
 		'max',
 		'pending',
 		'reimbursed',
+		'flags',
+		'by',
+		'description',
+		'notes',
 		'show'
 	],
 	'/menu': ['year']

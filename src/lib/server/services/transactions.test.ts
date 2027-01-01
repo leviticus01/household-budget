@@ -10,9 +10,11 @@ import {
 	deleteTransaction,
 	findRepaidBy,
 	listTransactionMonths,
+	listPeople,
 	listTransactions,
 	setFlag,
 	suggestDescriptions,
+	totalTransactions,
 	updateTransaction,
 	type SaveResult,
 	type TransactionInput
@@ -339,12 +341,12 @@ describe('listTransactions', () => {
 	});
 
 	it('finds a transfer under both of its accounts', () => {
-		expect(find({ accountId: account('Maple') })).toEqual(['February', 'Payment']);
-		expect(find({ accountId: account('Northbank') })).toContain('Payment');
+		expect(find({ accountIds: [account('Maple')] })).toEqual(['February', 'Payment']);
+		expect(find({ accountIds: [account('Northbank')] })).toContain('Payment');
 	});
 
 	it('filters by category', () => {
-		expect(find({ categoryId: category('CC payments', 'card_payment') })).toEqual(['Payment']);
+		expect(find({ categoryIds: [category('CC payments', 'card_payment')] })).toEqual(['Payment']);
 	});
 
 	it('searches descriptions and notes, ignoring case, with no wildcards', () => {
@@ -357,8 +359,8 @@ describe('listTransactions', () => {
 
 	it('combines filters', () => {
 		const month = { year: 2027, month: 1 };
-		expect(find({ month, accountId: account('Maple'), text: 'pay' })).toEqual(['Payment']);
-		expect(find({ month, accountId: account('Maple'), text: 'juice' })).toEqual([]);
+		expect(find({ month, accountIds: [account('Maple')], text: 'pay' })).toEqual(['Payment']);
+		expect(find({ month, accountIds: [account('Maple')], text: 'juice' })).toEqual([]);
 	});
 
 	it('filters by the size of the amount, either way', () => {
@@ -371,7 +373,7 @@ describe('listTransactions', () => {
 
 	it('starts from a date, and can put the oldest first', () => {
 		expect(find({ from: '2027-01-31' })).toEqual(['February', 'Payment', '100% juice']);
-		expect(find({ from: '2027-01-31', oldestFirst: true })).toEqual([
+		expect(find({ from: '2027-01-31', sort: 'oldest' })).toEqual([
 			'100% juice',
 			'Payment',
 			'February'
@@ -400,6 +402,71 @@ describe('listTransactions', () => {
 		expect(countTransactions(context.db, { isToDo: true })).toBe(3);
 	});
 
+	it('finds any of several categories, accounts and people', () => {
+		const payments = category('CC payments', 'card_payment');
+		expect(find({ categoryIds: [payments, groceries().categoryId!] })).toHaveLength(5);
+		expect(find({ accountIds: [account('Maple'), account('Northbank')] })).toHaveLength(5);
+		const id = add(groceries({ description: 'By Sam', date: '2027-02-02' }));
+		context.db.update(transactions).set({ createdBy: sam }).where(eq(transactions.id, id)).run();
+		expect(find({ addedByIds: [sam] })).toEqual(['By Sam']);
+		expect(find({ addedByIds: [sam, 9999] })).toEqual(['By Sam']);
+		expect(listPeople(context.db).map(({ name }) => name)).toEqual(['alex', 'sam']);
+	});
+
+	it('finds any of several flags, or none of them', () => {
+		const categoryId = category('Reimbursable');
+		const date = '2027-02-02';
+		add(groceries({ description: 'Pending', pending: true, date }));
+		add(groceries({ description: 'Owed', categoryId, date }));
+		add(groceries({ description: 'Paid back', categoryId, reimbursed: true, date }));
+		add(groceries({ description: 'Refund', amountCents: -5_00, date }));
+		expect(find({ flags: ['pending'] })).toEqual(['Pending']);
+		expect(find({ flags: ['pending', 'back'] })).toEqual(['Refund', 'Pending']);
+		expect(find({ flags: ['owed', 'reimbursed'] })).toEqual(['Paid back', 'Owed']);
+		expect(find({ flags: ['none'], from: date })).toEqual(['Owed']);
+	});
+
+	it('looks in descriptions or notes alone', () => {
+		expect(find({ description: 'market' })).toEqual([]);
+		expect(find({ notes: 'MARKET' })).toEqual(['100% juice']);
+	});
+
+	it('sorts by any column, with the newest first among equals', () => {
+		add(groceries({ description: 'apple', amountCents: -90_00, date: '2026-12-01' }));
+		expect(find({ sort: 'largest' })[0]).toBe('apple');
+		expect(find({ sort: 'smallest' }).at(-1)).toBe('apple');
+		expect(find({ sort: 'description' }).slice(0, 3)).toEqual(['100% juice', 'apple', 'December']);
+		expect(find({ sort: 'category' })[0]).toBe('Payment');
+		expect(find({ sort: 'account' })[0]).toBe('February');
+		expect(find({ sort: 'flags' })[0]).toBe('apple');
+		expect(find({ sort: 'flags-last' })).toEqual([
+			'February',
+			'Payment',
+			'100% juice',
+			'First',
+			'December',
+			'apple'
+		]);
+		// Those without notes are last either way
+		expect(find({ sort: 'notes' })[0]).toBe('100% juice');
+		expect(find({ sort: 'notes-z' })[0]).toBe('100% juice');
+	});
+
+	it('adds up what came in and went out, and leaves out moves', () => {
+		add(groceries({ description: 'Refund', amountCents: -5_00, date: '2027-02-02' }));
+		const month = { year: 2027, month: 2 };
+		const spent = listTransactions(context.db, { month }).rows.find((r) => r.amountCents > 0)!;
+		expect(totalTransactions(context.db, { month })).toEqual({
+			inCents: 5_00,
+			outCents: spent.amountCents
+		});
+		const payments = [category('CC payments', 'card_payment')];
+		expect(totalTransactions(context.db, { categoryIds: payments })).toEqual({
+			inCents: 0,
+			outCents: 0
+		});
+	});
+
 	it('limits the rows but counts them all', () => {
 		const page = listTransactions(context.db, {}, 2);
 		expect(page.rows).toHaveLength(2);
@@ -416,7 +483,7 @@ it('names who entered each transaction, even after they are deleted', async () =
 	const id = add(groceries({ description: 'By Sam' }));
 	context.db.update(transactions).set({ createdBy: sam }).where(eq(transactions.id, id)).run();
 	const names = () =>
-		listTransactions(context.db, { oldestFirst: true }).rows.map((row) => [
+		listTransactions(context.db, { sort: 'oldest' }).rows.map((row) => [
 			row.description,
 			row.addedBy
 		]);

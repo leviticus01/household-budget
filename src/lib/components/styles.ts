@@ -18,3 +18,11 @@ export const alertClass =
 
 export const subheadingClass =
 	'bg-stone-100 px-4 py-2 text-sm font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300';
+
+// Smaller ones, for the desktop layout's tables. Nobody taps these on a phone.
+
+export const compactInputClass =
+	'min-h-8 w-full min-w-0 rounded-md border border-stone-400 bg-white px-2 text-sm aria-invalid:border-red-700 dark:border-stone-600 dark:bg-stone-950 dark:aria-invalid:border-red-400';
+
+export const compactButtonClass =
+	'inline-flex min-h-8 items-center justify-center rounded-md border border-stone-400 px-3 text-sm font-medium hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800';

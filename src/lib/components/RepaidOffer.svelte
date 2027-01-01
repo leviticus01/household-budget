@@ -3,16 +3,19 @@
 	import { resolve } from '$app/paths';
 	import { fromAction } from 'svelte/attachments';
 	import { formatCents } from '#lib/domain/money.ts';
+	import { submitInPlace, type InPlace } from './form-save.svelte.ts';
 	import { cardClass, primaryButtonClass, secondaryButtonClass } from './styles.ts';
 
 	interface Props {
 		/** What the repayment just added may have paid back, oldest first. Never empty. */
 		expenses: { id: number; description: string; amountCents: number; day: string }[];
-		/** The list being shown, to return to without the question. */
-		search: string;
+		/** The list being shown, to return to without the question. Not used in the side panel. */
+		search?: string;
+		/** In the side panel: what to do with the answer, and how to close the question. */
+		panel?: InPlace & { decline: () => void };
 	}
 
-	let { expenses, search }: Props = $props();
+	let { expenses, search = '', panel }: Props = $props();
 
 	const only = $derived(expenses.length === 1 ? expenses[0] : null);
 </script>
@@ -20,9 +23,9 @@
 {#snippet tick(id: number, text: string, label?: string)}
 	<form
 		method="POST"
-		action="?{search}&/flag"
+		action={panel ? '/transactions?/flag' : `?${search}&/flag`}
 		class={['flex', only && 'flex-1']}
-		{@attach fromAction(enhance)}
+		{@attach fromAction(enhance, () => panel && submitInPlace(panel))}
 	>
 		<input type="hidden" name="id" value={id} />
 		<input type="hidden" name="flag" value="reimbursed" />
@@ -32,14 +35,18 @@
 {/snippet}
 
 {#snippet decline(text: string)}
-	<a
-		href={resolve(`/(app)/transactions?${search}`)}
-		data-sveltekit-reset="false"
-		data-sveltekit-replacestate
-		class={secondaryButtonClass}
-	>
-		{text}
-	</a>
+	{#if panel}
+		<button type="button" onclick={panel.decline} class={secondaryButtonClass}>{text}</button>
+	{:else}
+		<a
+			href={resolve(`/(app)/transactions?${search}`)}
+			data-sveltekit-reset="false"
+			data-sveltekit-replacestate
+			class={secondaryButtonClass}
+		>
+			{text}
+		</a>
+	{/if}
 {/snippet}
 
 <section aria-labelledby="repaid" class="{cardClass} p-4">

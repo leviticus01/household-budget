@@ -123,6 +123,13 @@ const dayFormat = new Intl.DateTimeFormat('en-US', {
 	day: 'numeric'
 });
 
+const shortDayFormat = new Intl.DateTimeFormat('en-US', {
+	timeZone: 'UTC',
+	year: 'numeric',
+	month: 'short',
+	day: 'numeric'
+});
+
 /** "January 2027" */
 export function formatMonth({ year, month }: YearMonth): string {
 	return monthFormat.format(Date.UTC(year, month - 1));
@@ -132,4 +139,10 @@ export function formatMonth({ year, month }: YearMonth): string {
 export function formatDay(date: string): string {
 	const { year, month, day } = parseDate(date);
 	return dayFormat.format(Date.UTC(year, month - 1, day));
+}
+
+/** "Jan 5, 2027", for tables */
+export function formatShortDay(date: string): string {
+	const { year, month, day } = parseDate(date);
+	return shortDayFormat.format(Date.UTC(year, month - 1, day));
 }

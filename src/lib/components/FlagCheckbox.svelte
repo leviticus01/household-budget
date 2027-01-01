@@ -13,9 +13,11 @@
 		/** What it belongs to, for screen readers. */
 		description: string;
 		checked: boolean;
+		/** Smaller, for the desktop table. */
+		isCompact?: boolean;
 	}
 
-	let { action, id, flag, label, description, checked }: Props = $props();
+	let { action, id, flag, label, description, checked, isCompact = false }: Props = $props();
 
 	let form: HTMLFormElement;
 	let isOn = $state(untrack(() => checked));
@@ -57,8 +59,13 @@
 >
 	<input type="hidden" name="id" value={id} />
 	<input type="hidden" name="flag" value={flag} />
-	<label class="flex min-h-11 items-center gap-3 font-medium">
-		<input name="isOn" type="checkbox" bind:checked={isOn} class="size-5 accent-emerald-700" />
+	<label class={['flex items-center font-medium', isCompact ? 'min-h-7 gap-2' : 'min-h-11 gap-3']}>
+		<input
+			name="isOn"
+			type="checkbox"
+			bind:checked={isOn}
+			class={['accent-emerald-700', isCompact ? 'size-4' : 'size-5']}
+		/>
 		{label}<span class="sr-only">: {description}</span>
 	</label>
 	<noscript><button class={secondaryButtonClass}>Update</button></noscript>

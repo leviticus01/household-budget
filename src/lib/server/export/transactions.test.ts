@@ -51,7 +51,7 @@ function add(description: string, entry: Entry) {
 }
 
 const lines = (filters: TransactionFilters = {}, countReimbursable = true) =>
-	transactionsCsv(context.db, { oldestFirst: true, ...filters }, countReimbursable)
+	transactionsCsv(context.db, { sort: 'oldest', ...filters }, countReimbursable)
 		.replace('\uFEFF', '')
 		.trimEnd()
 		.split('\r\n');
@@ -99,6 +99,6 @@ it('includes everything that matches, with no limit, in the order asked for', ()
 	add('Fuel', { category: 'Car', date: '2027-02-01' });
 	expect(lines()).toHaveLength(207);
 	expect(lines({ text: 'snack' })).toHaveLength(206);
-	expect(lines({ oldestFirst: false })[1]).toContain('Fuel');
+	expect(lines({ sort: 'newest' })[1]).toContain('Fuel');
 	expect(lines({ text: 'nothing' })).toHaveLength(1);
 });

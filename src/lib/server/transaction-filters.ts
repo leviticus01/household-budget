@@ -7,42 +7,23 @@ import {
 	parseMonth
 } from '../domain/dates.ts';
 import { parseDollars } from '../domain/money.ts';
+import {
+	ALL_MONTHS,
+	FLAG_FILTERS,
+	NO_FILTERS,
+	SEARCH_FIELDS,
+	searchOf,
+	SORTS,
+	type FlagFilter,
+	type SearchValues,
+	type Sort
+} from '../transaction-search.ts';
 import { readId } from './form-data.ts';
 import { isAllowedDate, type TransactionFilters } from './services/transactions.ts';
 
 export const PAGE_SIZE = 200;
-export const ALL_MONTHS = 'all';
 
 export type TransactionView = 'recent' | 'todo' | 'search';
-
-/** Search's fields as typed or chosen. */
-export interface SearchValues {
-	month: string;
-	sort: string;
-	account: string;
-	category: string;
-	q: string;
-	from: string;
-	to: string;
-	min: string;
-	max: string;
-	pending: string;
-	reimbursed: string;
-}
-
-const SEARCH_FIELDS = [
-	'month',
-	'sort',
-	'account',
-	'category',
-	'q',
-	'from',
-	'to',
-	'min',
-	'max',
-	'pending',
-	'reimbursed'
-] as const;
 
 /** Which part of the Transactions page an address opens. One with filters is a search. */
 export function readView(params: URLSearchParams): TransactionView {
@@ -85,6 +66,17 @@ export function sinceFilter(since: string): TransactionFilters {
 const yesOrNo = (text: string | null) => (text === 'yes' || text === 'no' ? text : '');
 const asBoolean = (text: string) => (text === '' ? null : text === 'yes');
 
+/** The filters that show the same as Recent, for the desktop table. */
+export function sinceValues(since: string): SearchValues {
+	return { ...NO_FILTERS, from: sinceFilter(since).from ?? '' };
+}
+
+/** The ids in a field that can hold several, each once. */
+function readIds(text: string | null): number[] {
+	const ids = (text ?? '').split(',').map(readId);
+	return [...new Set(ids.filter((id) => id !== null))];
+}
+
 /** Reads Search's filters from its address, ignoring anything that makes no sense. */
 export function readSearch(params: URLSearchParams) {
 	const typed = (name: string) => (params.get(name) ?? '').trim();
@@ -92,22 +84,30 @@ export function readSearch(params: URLSearchParams) {
 	const to = typed('to');
 	// Dates replace the month, which would otherwise hide part of the range
 	const month = from || to ? null : parseMonth(typed('month'));
-	const accountId = readId(params.get('account'));
-	const categoryId = readId(params.get('category'));
+	const accountIds = readIds(params.get('account'));
+	const categoryIds = readIds(params.get('category'));
+	const addedByIds = readIds(params.get('by'));
+	const wantedFlags = typed('flags').split(',');
+	const flags = (Object.keys(FLAG_FILTERS) as FlagFilter[]).filter((f) => wantedFlags.includes(f));
+	const sort = (Object.hasOwn(SORTS, typed('sort')) ? typed('sort') : 'newest') as Sort;
 	const limit = Math.max(PAGE_SIZE, readId(params.get('show')) ?? 0);
 
 	const values: SearchValues = {
 		month: month ? typed('month') : ALL_MONTHS,
-		sort: typed('sort') === 'oldest' ? 'oldest' : 'newest',
-		account: accountId ? String(accountId) : '',
-		category: categoryId ? String(categoryId) : '',
+		sort,
+		account: accountIds.join(','),
+		category: categoryIds.join(','),
 		q: typed('q'),
 		from,
 		to,
 		min: typed('min'),
 		max: typed('max'),
 		pending: yesOrNo(params.get('pending')),
-		reimbursed: yesOrNo(params.get('reimbursed'))
+		reimbursed: yesOrNo(params.get('reimbursed')),
+		flags: flags.join(','),
+		by: addedByIds.join(','),
+		description: typed('description'),
+		notes: typed('notes')
 	};
 
 	const minCents = parseDollars(values.min);
@@ -126,27 +126,25 @@ export function readSearch(params: URLSearchParams) {
 		errors.max = 'This is less than the smallest amount.';
 	}
 
-	// The same filters as a tidy query string, for links and forms that should keep them
-	const search = new URLSearchParams({ view: 'search' });
-	for (const name of SEARCH_FIELDS) {
-		const isUsual = (name === 'month' && !month) || (name === 'sort' && values.sort === 'newest');
-		if (values[name] && !isUsual) search.set(name, values[name]);
-	}
-	const filterSearch = search.toString();
-	if (limit > PAGE_SIZE) search.set('show', String(limit));
+	const filterSearch = searchOf(values);
+	const search = limit > PAGE_SIZE ? `${filterSearch}&show=${limit}` : filterSearch;
 
 	const filters: TransactionFilters = {
 		month,
 		from: fromDate,
 		to: toDate,
-		accountId,
-		categoryId,
+		accountIds,
+		categoryIds,
 		text: values.q,
 		minCents,
 		maxCents,
 		pending: asBoolean(values.pending),
 		reimbursed: asBoolean(values.reimbursed),
-		oldestFirst: values.sort === 'oldest'
+		flags,
+		addedByIds,
+		description: values.description,
+		notes: values.notes,
+		sort
 	};
-	return { values, errors, filters, limit, filterSearch, search: search.toString() };
+	return { values, errors, filters, limit, filterSearch, search };
 }

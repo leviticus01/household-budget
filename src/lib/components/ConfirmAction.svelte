@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { fromAction } from 'svelte/attachments';
+	import type { InPlace } from './form-save.svelte.ts';
 	import { alertClass, cardClass, secondaryButtonClass } from './styles.ts';
 
 	interface Props {
@@ -15,9 +16,11 @@
 		explanation: string;
 		/** Colors the confirming button as a warning. */
 		isDestructive?: boolean;
+		/** In the side panel: what to do in place of showing the result on the page. */
+		inPlace?: InPlace;
 	}
 
-	let { action, id, verb, question, explanation, isDestructive = false }: Props = $props();
+	let { action, id, verb, question, explanation, isDestructive = false, inPlace }: Props = $props();
 
 	const uid = $props.id();
 	let dialog: HTMLDialogElement;
@@ -37,6 +40,8 @@
 				return;
 			}
 			dialog.close();
+			if (inPlace && result.type === 'success') return inPlace.saved(result.data ?? {}, '');
+			if (inPlace && result.type === 'failure') return inPlace.refused(result.data ?? {});
 			await update({ refreshAll: true });
 		};
 	};

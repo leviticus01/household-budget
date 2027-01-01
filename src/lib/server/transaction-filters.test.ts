@@ -5,7 +5,8 @@ import {
 	readSearch,
 	readSince,
 	readView,
-	sinceFilter
+	sinceFilter,
+	sinceValues
 } from './transaction-filters.ts';
 
 const TODAY = '2027-01-05';
@@ -53,14 +54,18 @@ it('searches everything, newest first, when nothing is chosen', () => {
 		month: null,
 		from: null,
 		to: null,
-		accountId: null,
-		categoryId: null,
+		accountIds: [],
+		categoryIds: [],
 		text: '',
 		minCents: null,
 		maxCents: null,
 		pending: null,
 		reimbursed: null,
-		oldestFirst: false
+		flags: [],
+		addedByIds: [],
+		description: '',
+		notes: '',
+		sort: 'newest'
 	});
 	expect(errors).toEqual({});
 	expect(limit).toBe(PAGE_SIZE);
@@ -75,14 +80,18 @@ it('reads every filter and keeps them in links', () => {
 		month: { year: 2027, month: 1 },
 		from: null,
 		to: null,
-		accountId: 3,
-		categoryId: 5,
+		accountIds: [3],
+		categoryIds: [5],
 		text: 'a&b',
 		minCents: 10_00,
 		maxCents: 20_50,
 		pending: true,
 		reimbursed: false,
-		oldestFirst: true
+		flags: [],
+		addedByIds: [],
+		description: '',
+		notes: '',
+		sort: 'oldest'
 	});
 	expect(result.limit).toBe(400);
 	expect(result.filterSearch).toBe(`view=search&${chosen}`);
@@ -119,4 +128,25 @@ it('says when an amount can’t be used', () => {
 	expect(values.min).toBe('abc');
 	expect(read('min=20&max=10').errors.max).toMatch('less than');
 	expect(read('min=10&max=10').errors).toEqual({});
+});
+
+it('reads several values in one field, each once', () => {
+	const { filters, values, filterSearch } = read(
+		'category=5,3,5,x&account=2&by=1,4&flags=back,pending,odd&sort=largest&description=tea&notes=gift'
+	);
+	expect(filters).toMatchObject({
+		categoryIds: [5, 3],
+		accountIds: [2],
+		addedByIds: [1, 4],
+		flags: ['pending', 'back'],
+		description: 'tea',
+		notes: 'gift',
+		sort: 'largest'
+	});
+	expect(values.category).toBe('5,3');
+	expect(read(filterSearch).filters).toEqual(filters);
+});
+
+it('has filters that show the same as Recent', () => {
+	expect(sinceValues('2026-12')).toMatchObject({ from: '2026-12-01', month: 'all' });
 });

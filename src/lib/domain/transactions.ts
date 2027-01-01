@@ -90,3 +90,15 @@ export function moneyDirection(transaction: {
 	if (movesMoney(kind)) return 0;
 	return Math.sign(amountCents) * (kind === 'income' ? 1 : -1);
 }
+
+/** What came in, and what was spent or set aside. Money that only moved is in neither. */
+export function inAndOut(transactions: readonly Parameters<typeof moneyDirection>[0][]): {
+	inCents: number;
+	outCents: number;
+} {
+	const size = (direction: number) =>
+		transactions
+			.filter((transaction) => moneyDirection(transaction) === direction)
+			.reduce((total, { amountCents }) => total + Math.abs(amountCents), 0);
+	return { inCents: size(1), outCents: size(-1) };
+}

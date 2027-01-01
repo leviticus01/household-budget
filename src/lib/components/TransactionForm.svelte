@@ -14,7 +14,7 @@
 	import CategoryOptions from './CategoryOptions.svelte';
 	import DescriptionInput from './DescriptionInput.svelte';
 	import Field from './Field.svelte';
-	import { FormSave } from './form-save.svelte.ts';
+	import { FormSave, type InPlace } from './form-save.svelte.ts';
 	import { alertClass, inputClass, primaryButtonClass, secondaryButtonClass } from './styles.ts';
 	import Switch from './Switch.svelte';
 
@@ -39,6 +39,10 @@
 		suggestions: { description: string; categoryId: number }[];
 		/** Extra buttons under Save. */
 		buttons?: Snippet;
+		/** In the desktop's side panel, which has room for every field: what to do with the result. */
+		inPlace?: InPlace;
+		/** Whether anything differs from how the form started. */
+		isDirty?: boolean;
 	}
 
 	let {
@@ -49,7 +53,9 @@
 		accounts,
 		categories,
 		suggestions,
-		buttons
+		buttons,
+		inPlace,
+		isDirty = $bindable(false)
 	}: Props = $props();
 
 	// The form keeps its own copy of the values, so a failed save or a refresh never undoes typing.
@@ -92,7 +98,7 @@
 
 	// What is under More. Editing something that uses it starts with it open, and the button says how
 	// much is set, so that nothing is hidden by surprise.
-	let more: HTMLDetailsElement;
+	let more = $state<HTMLDetailsElement>();
 	// `open` is left out rather than false, which would close it on anyone who opened it before the
 	// page's scripts started.
 	const startsOpen = start.moneyBack || start.reimbursed || start.pending || start.notes !== '';
@@ -102,7 +108,7 @@
 		).length
 	);
 	$effect(() => {
-		if (errors?.notes || errors?.reimbursed) more.open = true;
+		if (more && (errors?.notes || errors?.reimbursed)) more.open = true;
 	});
 
 	// Changing the category or an account can rule out what was chosen before
@@ -149,9 +155,79 @@
 	});
 
 	const save = new FormSave(
-		'This may not have been saved. Check your connection and Transactions first.'
+		'This may not have been saved. Check your connection and Transactions first.',
+		undefined,
+		untrack(() => inPlace)
 	);
+
+	$effect(() => {
+		// What the form filled in by itself isn't a change, such as the account of a card payment,
+		// but it only does that after something was chosen
+		isDirty =
+			amount !== start.amount ||
+			date !== start.date ||
+			description !== start.description ||
+			notes !== start.notes ||
+			moneyBack !== start.moneyBack ||
+			reimbursed !== start.reimbursed ||
+			pending !== start.pending ||
+			(categoryId ?? start.categoryId) !== start.categoryId ||
+			(accountId ?? start.accountId) !== start.accountId ||
+			(toAccountId ?? start.toAccountId) !== start.toAccountId;
+	});
 </script>
+
+{#snippet extras()}
+	{#if !isMove}
+		<Switch
+			name="moneyBack"
+			label="Money back"
+			help={category?.kind === 'income'
+				? 'Income you had to return. It leaves the account.'
+				: 'A refund or repayment. It goes into the account.'}
+			bind:checked={moneyBack}
+		/>
+	{/if}
+
+	{#if canTickReimbursed}
+		<div>
+			<label class="flex min-h-11 items-center gap-3 font-medium">
+				<input
+					name="reimbursed"
+					type="checkbox"
+					bind:checked={reimbursed}
+					class="size-5 accent-emerald-700"
+				/>
+				Reimbursed
+			</label>
+			{#if errors?.reimbursed}
+				<p class="text-sm text-red-800 dark:text-red-300">{errors.reimbursed}</p>
+			{/if}
+		</div>
+	{/if}
+
+	<label class="flex min-h-11 items-center gap-3 font-medium">
+		<input
+			name="pending"
+			type="checkbox"
+			bind:checked={pending}
+			class="size-5 accent-emerald-700"
+		/>
+		Pending
+	</label>
+
+	<Field label="Notes (optional)" error={errors?.notes}>
+		{#snippet control(attributes)}
+			<textarea
+				{...attributes}
+				name="notes"
+				bind:value={notes}
+				rows="2"
+				maxlength="2000"
+				class="{inputClass} py-2"></textarea>
+		{/snippet}
+	</Field>
+{/snippet}
 
 <form
 	method="POST"
@@ -267,87 +343,53 @@
 		</p>
 	{/if}
 
-	<!-- Save sits beside More, in place of being pushed down the page by what More holds -->
-	<div class="relative">
-		<details bind:this={more} {...startsOpen ? { open: true } : {}}>
-			<summary
-				class="{secondaryButtonClass} w-[calc(50%-0.375rem)] cursor-pointer list-none gap-2 [&::-webkit-details-marker]:hidden"
-			>
-				More{setCount > 0 ? ` (${setCount} set)` : ''}
-				<svg
-					viewBox="0 0 24 24"
-					class="size-4 in-open:rotate-180"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M6 9l6 6l6-6" />
-				</svg>
-			</summary>
-			<div class="flex flex-col gap-4 pt-4">
-				{#if !isMove}
-					<Switch
-						name="moneyBack"
-						label="Money back"
-						help={category?.kind === 'income'
-							? 'Income you had to return. It leaves the account.'
-							: 'A refund or repayment. It goes into the account.'}
-						bind:checked={moneyBack}
-					/>
-				{/if}
-
-				{#if canTickReimbursed}
-					<div>
-						<label class="flex min-h-11 items-center gap-3 font-medium">
-							<input
-								name="reimbursed"
-								type="checkbox"
-								bind:checked={reimbursed}
-								class="size-5 accent-emerald-700"
-							/>
-							Reimbursed
-						</label>
-						{#if errors?.reimbursed}
-							<p class="text-sm text-red-800 dark:text-red-300">{errors.reimbursed}</p>
-						{/if}
-					</div>
-				{/if}
-
-				<label class="flex min-h-11 items-center gap-3 font-medium">
-					<input
-						name="pending"
-						type="checkbox"
-						bind:checked={pending}
-						class="size-5 accent-emerald-700"
-					/>
-					Pending
-				</label>
-
-				<Field label="Notes (optional)" error={errors?.notes}>
-					{#snippet control(attributes)}
-						<textarea
-							{...attributes}
-							name="notes"
-							bind:value={notes}
-							rows="2"
-							maxlength="2000"
-							class="{inputClass} py-2"></textarea>
-					{/snippet}
-				</Field>
-			</div>
-		</details>
-		<button
-			disabled={save.submitting}
-			class="{primaryButtonClass} absolute top-0 right-0 w-[calc(50%-0.375rem)]"
+	{#if inPlace}
+		<input type="hidden" name="inPanel" value="1" />
+		{@render extras()}
+		<!-- In view however short the window is -->
+		<div
+			class="sticky bottom-0 z-6 -mx-4 flex gap-3 border-t border-stone-200 bg-white px-4 py-3 dark:border-stone-800 dark:bg-stone-900"
 		>
-			{save.submitting ? 'Saving…' : 'Save'}
-		</button>
-	</div>
+			<button disabled={save.submitting} class="{primaryButtonClass} flex-1">
+				{save.submitting ? 'Saving…' : 'Save'}
+			</button>
+			{@render buttons?.()}
+		</div>
+	{:else}
+		<!-- Save sits beside More, in place of being pushed down the page by what More holds -->
+		<div class="relative">
+			<details bind:this={more} {...startsOpen ? { open: true } : {}}>
+				<summary
+					class="{secondaryButtonClass} w-[calc(50%-0.375rem)] cursor-pointer list-none gap-2 [&::-webkit-details-marker]:hidden"
+				>
+					More{setCount > 0 ? ` (${setCount} set)` : ''}
+					<svg
+						viewBox="0 0 24 24"
+						class="size-4 in-open:rotate-180"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M6 9l6 6l6-6" />
+					</svg>
+				</summary>
+				<div class="flex flex-col gap-4 pt-4">
+					{@render extras()}
+				</div>
+			</details>
+			<button
+				disabled={save.submitting}
+				class="{primaryButtonClass} absolute top-0 right-0 w-[calc(50%-0.375rem)]"
+			>
+				{save.submitting ? 'Saving…' : 'Save'}
+			</button>
+		</div>
+	{/if}
 
-	{#if buttons}
+	{#if buttons && !inPlace}
 		<div class="flex flex-wrap gap-3">{@render buttons()}</div>
 	{/if}
 </form>

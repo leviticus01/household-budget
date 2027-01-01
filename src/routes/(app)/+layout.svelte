@@ -3,6 +3,10 @@
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import SideMenu from '#lib/components/SideMenu.svelte';
 	import { Places } from '#lib/components/tab-places.svelte.ts';
+	import SidePanelView from '#lib/components/SidePanelView.svelte';
+	import { isPlainClick, provideSidePanel, SidePanel } from '#lib/components/side-panel.svelte.ts';
+	import { provideWideWindow, WideWindow } from '#lib/components/wide-window.svelte.ts';
+	import { page } from '$app/state';
 	import { forgetDraft } from '#lib/audit-draft.ts';
 	import { forgetPlaces } from '#lib/tab-memory.ts';
 	import { APP_NAME } from '#lib/page-title.ts';
@@ -11,6 +15,12 @@
 	let { data, children }: LayoutProps = $props();
 
 	const places = new Places();
+	provideWideWindow(new WideWindow(() => data.wasWide));
+	const panel = new SidePanel();
+	provideSidePanel(panel);
+
+	/** Tables use the whole window. Other pages are easier to read when they are narrower. */
+	const isFullWidth = $derived(page.route.id === '/(app)/transactions');
 
 	function forgetEverything() {
 		forgetPlaces();
@@ -32,6 +42,11 @@
 		<div class="hidden lg:block">
 			<a
 				href={resolve('/(app)/transactions/new')}
+				onclick={(event) => {
+					if (!isPlainClick(event)) return;
+					event.preventDefault();
+					void panel.add();
+				}}
 				class="inline-flex min-h-9 items-center gap-1 rounded-lg bg-emerald-800 px-3 text-sm font-medium text-white hover:bg-emerald-900"
 			>
 				<svg
@@ -78,10 +93,14 @@
 <div class="lg:flex">
 	<SideMenu {places} version={data.version} />
 	<main
-		class="mx-auto flex max-w-2xl min-w-0 flex-col gap-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:mx-0 lg:flex-1 lg:px-8 lg:pt-6 lg:pb-10"
+		class={[
+			'mx-auto flex max-w-2xl min-w-0 flex-col gap-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:mx-0 lg:flex-1 lg:pt-6 lg:pb-10',
+			isFullWidth ? 'lg:max-w-none lg:px-4' : 'lg:px-8'
+		]}
 	>
 		{@render children()}
 	</main>
+	<SidePanelView />
 </div>
 
 <BottomNav {places} />

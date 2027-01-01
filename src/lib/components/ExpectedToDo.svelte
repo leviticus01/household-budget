@@ -6,6 +6,7 @@
 	import { formatCents } from '#lib/domain/money.ts';
 	import { moneyDirection } from '#lib/domain/transactions.ts';
 	import type { AccountType, CategoryKind } from '#lib/domain/types.ts';
+	import { isPlainClick } from './side-panel.svelte.ts';
 	import { alertClass, cardClass, primaryButtonClass, secondaryButtonClass } from './styles.ts';
 
 	// The expected transactions that are due, each to be entered or discarded
@@ -22,9 +23,11 @@
 			accountType: AccountType;
 			toAccountName: string | null;
 		}[];
+		/** On desktop, Edit opens the side panel instead of a page. */
+		onedit?: (href: string) => void;
 	}
 
-	let { waiting }: Props = $props();
+	let { waiting, onedit }: Props = $props();
 	const uid = $props.id();
 
 	let submitting = $state(false);
@@ -100,6 +103,11 @@
 					</form>
 					<a
 						href={resolve(`/(app)/transactions/new?expected=${item.expectedId}&due=${item.date}`)}
+						onclick={(event) => {
+							if (!onedit || !isPlainClick(event)) return;
+							event.preventDefault();
+							onedit(event.currentTarget.getAttribute('href')!);
+						}}
 						aria-describedby="{key} {key}-due"
 						class={secondaryButtonClass}
 					>

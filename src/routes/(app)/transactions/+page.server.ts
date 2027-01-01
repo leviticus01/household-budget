@@ -1,6 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { TZ } from '$app/env/private';
 import { formatDay, formatMonth, monthOf, parseMonth, todayIn } from '#lib/domain/dates.ts';
+import { ALL_MONTHS } from '#lib/transaction-search.ts';
+import { askAbout } from '#lib/server/after-adding.ts';
 import { db } from '#lib/server/db/index.ts';
 import { readId, textField } from '#lib/server/form-data.ts';
 import { listAccounts } from '#lib/server/services/accounts.ts';
@@ -8,7 +10,6 @@ import { listCategoriesFor } from '#lib/server/services/categories.ts';
 import {
 	discardExpected,
 	enterExpected,
-	findExpectedFor,
 	listWaiting,
 	markExpected,
 	restoreExpected
@@ -17,21 +18,22 @@ import { getPreferences } from '#lib/server/services/preferences.ts';
 import {
 	countTransactions,
 	deleteTransaction,
-	findRepaidBy,
 	FLAGS,
+	listPeople,
 	listTransactionMonths,
 	listTransactions,
 	setFlag,
 	suggestDescriptions,
+	totalTransactions,
 	updateTransaction
 } from '#lib/server/services/transactions.ts';
 import {
-	ALL_MONTHS,
 	PAGE_SIZE,
 	readSearch,
 	readSince,
 	readView,
-	sinceFilter
+	sinceFilter,
+	sinceValues
 } from '#lib/server/transaction-filters.ts';
 import { readTransactionForm } from '#lib/server/transaction-form.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -43,18 +45,32 @@ const label = (month: string) => {
 	return parsed ? formatMonth(parsed) : month;
 };
 
-/** Which transactions to list, and the address that lists them, for each view. */
+/** Every month with something in it, plus the current one and the one being shown. */
+function monthsToOffer(used: string[], today: string, shown: string) {
+	const months = new Set([...used, monthOf(today)]);
+	if (shown !== ALL_MONTHS) months.add(shown);
+	return [
+		{ value: ALL_MONTHS, label: 'All months' },
+		...[...months]
+			.sort()
+			.reverse()
+			.map((value) => ({ value, label: label(value) }))
+	];
+}
+
+/**
+ * Which transactions to list, and the address that lists them, for each view. `filters` say the
+ * same in the desktop table's terms, which has no Recent: it is a range of dates there.
+ */
 function listFor(params: URLSearchParams, today: string) {
 	const view = readView(params);
 	if (view === 'todo') {
 		return { view, search: 'view=todo', ...listTransactions(db, { isToDo: true }) };
 	}
+	const used = listTransactionMonths(db);
 	if (view === 'search') {
 		const { values, errors, filters, limit, filterSearch, search } = readSearch(params);
 		const { rows, total } = listTransactions(db, filters, limit);
-		// Months with something in them, plus the current one and the one being shown
-		const months = new Set([...listTransactionMonths(db), monthOf(today)]);
-		if (values.month !== ALL_MONTHS) months.add(values.month);
 		return {
 			view,
 			search,
@@ -64,25 +80,23 @@ function listFor(params: URLSearchParams, today: string) {
 			filters: values,
 			errors,
 			isFiltered: filterSearch !== 'view=search',
-			months: [
-				{ value: ALL_MONTHS, label: 'All months' },
-				...[...months]
-					.sort()
-					.reverse()
-					.map((value) => ({ value, label: label(value) }))
-			]
+			months: monthsToOffer(used, today, values.month),
+			totals: totalTransactions(db, filters)
 		};
 	}
 	const since = readSince(params, today);
 	const isUsual = since === readSince(new URLSearchParams(), today);
 	// The next month back that has anything in it
-	const earlier = listTransactionMonths(db).find((month) => month < since);
+	const earlier = used.find((month) => month < since);
 	return {
 		view,
 		search: isUsual ? 'view=recent' : `view=recent&since=${since}`,
 		...listTransactions(db, sinceFilter(since)),
 		since: label(since),
-		earlier: earlier ? { label: label(earlier), search: `view=recent&since=${earlier}` } : null
+		earlier: earlier ? { label: label(earlier), search: `view=recent&since=${earlier}` } : null,
+		filters: sinceValues(since),
+		months: monthsToOffer(used, today, ALL_MONTHS),
+		totals: totalTransactions(db, sinceFilter(since))
 	};
 }
 
@@ -91,12 +105,12 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	const today = todayIn(TZ);
 	const { rows, ...list } = listFor(url.searchParams, today);
 	const { showExpected, showAddedBy } = getPreferences(db, locals.user.id);
-	// Set just after adding a transaction that looks like an expected one
-	const addedId = showExpected ? readId(url.searchParams.get('match')) : null;
-	const match = addedId ? findExpectedFor(db, addedId) : null;
-	// Set just after adding a repayment that has the same amount as an expense still owed
+	// Set just after adding a transaction that looks like an expected one, or a repayment that has
+	// the same amount as an expense still owed
+	const expectedId = readId(url.searchParams.get('match'));
 	const repaymentId = readId(url.searchParams.get('repaid'));
-	const repaid = repaymentId ? findRepaidBy(db, repaymentId) : [];
+	const match = expectedId ? askAbout(db, expectedId, showExpected).match : null;
+	const repaid = repaymentId ? askAbout(db, repaymentId, showExpected).repaid : [];
 	return {
 		list,
 		/** Whether to name who entered each transaction. */
@@ -105,14 +119,11 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		waiting: showExpected ? listWaiting(db, today) : [],
 		/** Transactions that are pending or owed, which To-Do lists after those. */
 		toDoTransactions: countTransactions(db, { isToDo: true }),
-		match: match && { ...match, transactionId: addedId, day: formatDay(match.date) },
+		match,
 		/** Expenses that the repayment just added may have paid back. */
-		repaid: repaid.map(({ id, description, amountCents, date }) => ({
-			id,
-			description,
-			amountCents,
-			day: formatDay(date)
-		})),
+		repaid,
+		/** Who to offer in the desktop table's Added by filter. */
+		people: listPeople(db),
 		rows: rows.map((row) => ({ ...row, day: formatDay(row.date) })),
 		editingId: readId(url.searchParams.get('edit')),
 		accounts: listAccounts(db),

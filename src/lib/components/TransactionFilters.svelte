@@ -2,38 +2,44 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { tick, untrack } from 'svelte';
+	import {
+		describeFilters,
+		NO_FILTERS,
+		SORTS,
+		type SearchValues,
+		type Sort
+	} from '#lib/transaction-search.ts';
 	import type { Account, Category } from '#lib/domain/types.ts';
 	import AccountOptions from './AccountOptions.svelte';
 	import CategoryOptions from './CategoryOptions.svelte';
 	import Field from './Field.svelte';
 	import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from './styles.ts';
 
-	interface Filters {
-		month: string;
-		sort: string;
-		account: string;
-		category: string;
-		q: string;
-		from: string;
-		to: string;
-		min: string;
-		max: string;
-		pending: string;
-		reimbursed: string;
-	}
-
 	interface Props {
 		/** The filters that the list below is using. */
-		applied: Filters;
+		applied: SearchValues;
 		errors: { from?: string; to?: string; min?: string; max?: string };
 		/** Whether anything is chosen that could be cleared. */
 		isFiltered: boolean;
 		months: { value: string; label: string }[];
 		accounts: (Account & { name: string; active: boolean })[];
 		categories: Category[];
+		people: { id: number; name: string }[];
 	}
 
-	let { applied, errors, isFiltered, months, accounts, categories }: Props = $props();
+	let { applied, errors, isFiltered, months, accounts, categories, people }: Props = $props();
+
+	// Only the desktop table can set these. They are kept and named here, so that nothing narrows the
+	// list by surprise after the window is made smaller.
+	const DESKTOP_ONLY = ['flags', 'by', 'description', 'notes'] as const;
+	const alsoBy = $derived(
+		describeFilters(
+			{ ...NO_FILTERS, ...Object.fromEntries(DESKTOP_ONLY.map((f) => [f, applied[f]])) },
+			{ months, accounts, categories, people },
+			String
+		).map(({ label }) => label)
+	);
+	const countIn = (values: string) => values.split(',').length;
 
 	let form: HTMLFormElement;
 
@@ -77,7 +83,7 @@
 			pending,
 			reimbursed
 		};
-		const names = Object.keys(chosen) as (keyof Filters)[];
+		const names = Object.keys(chosen) as (keyof typeof chosen)[];
 		if (names.every((name) => chosen[name] === applied[name])) return;
 		if (type === 'enter') {
 			// Something was changed while the page was still loading, so apply it now
@@ -106,6 +112,12 @@
 	class="{cardClass} grid grid-cols-2 gap-3 p-4"
 >
 	<input type="hidden" name="view" value="search" />
+	{#each DESKTOP_ONLY as name (name)}
+		{#if applied[name]}<input type="hidden" {name} value={applied[name]} />{/if}
+	{/each}
+	{#if alsoBy.length > 0}
+		<p class="col-span-2 text-sm wrap-anywhere">Also filtered by {alsoBy.join(', ')}</p>
+	{/if}
 	<div class="col-span-2">
 		<Field label="Text">
 			{#snippet control(attributes)}
@@ -149,6 +161,9 @@
 			>
 				<option value="newest">Newest first</option>
 				<option value="oldest">Oldest first</option>
+				{#if applied.sort !== 'newest' && applied.sort !== 'oldest'}
+					<option value={applied.sort}>{SORTS[applied.sort as Sort]}</option>
+				{/if}
 			</select>
 		{/snippet}
 	</Field>
@@ -163,6 +178,9 @@
 				class={inputClass}
 			>
 				<option value="">All</option>
+				{#if applied.account.includes(',')}
+					<option value={applied.account}>{countIn(applied.account)} accounts</option>
+				{/if}
 				<AccountOptions {accounts} />
 			</select>
 		{/snippet}
@@ -178,6 +196,9 @@
 				class={inputClass}
 			>
 				<option value="">All</option>
+				{#if applied.category.includes(',')}
+					<option value={applied.category}>{countIn(applied.category)} categories</option>
+				{/if}
 				<CategoryOptions {categories} />
 			</select>
 		{/snippet}
