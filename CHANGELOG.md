@@ -25,6 +25,10 @@ Before 1.0.0, a minor version may also need something done by hand. It says so h
 - **Advanced mode** in **Display** is now separate switches: **Charts**, **Additional stats**, **Rearrange button** and **Count Reimbursable switch**. Each says what it shows. If you had advanced mode off, all four start off.
 - **Charts** also covers **Income and expenses** on the Year page, which always showed before. If you had advanced mode off, switch **Charts** on to see it again.
 
+### Fixed
+
+- **Monthly summary** on the Year page now says where the **Count Reimbursable** switch is: under **Other** on the Month page.
+
 ## 1.2.0 (2027-01-01)
 
 The database doesn't change.

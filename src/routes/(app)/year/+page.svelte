@@ -31,7 +31,7 @@
 	/** Set against the percentages of the year's plan. One of the additional stats, for the current year. */
 	const progress = $derived(data.preferences.showExtraStats ? data.progress : null);
 	const chosenWhere = $derived(
-		data.preferences.showReimbursableSwitch ? ", as chosen in the Month page's Overview" : ''
+		data.preferences.showReimbursableSwitch ? ', as chosen under Other on the Month page' : ''
 	);
 	const hasReimbursable = $derived(summary.uncounted.some((r) => isReimbursable(r.category)));
 
