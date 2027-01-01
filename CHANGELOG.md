@@ -12,6 +12,19 @@ Before 1.0.0, a minor version may also need something done by hand. It says so h
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
 
+## 1.3.0 (2027-01-01)
+
+**Changes the database** (migration `0019`).
+
+### Added
+
+- Each transaction shows the name of the person who added it. To hide the names, switch off **Added by** in **Menu**, then **Display**.
+
+### Changed
+
+- **Advanced mode** in **Display** is now separate switches: **Charts**, **Additional stats**, **Rearrange button** and **Count Reimbursable switch**. Each says what it shows. If you had advanced mode off, all four start off.
+- **Charts** also covers **Income and expenses** on the Year page, which always showed before. If you had advanced mode off, switch **Charts** on to see it again.
+
 ## 1.2.0 (2027-01-01)
 
 The database doesn't change.
