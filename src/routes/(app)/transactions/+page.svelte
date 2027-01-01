@@ -189,7 +189,18 @@
 						<span class="min-w-0 flex-1">
 							<span class="block font-medium wrap-anywhere">{row.description}</span>
 							<span class="block text-sm text-stone-600 dark:text-stone-400">
-								{row.categoryName}{row.kind === 'income' ? ' (income)' : ''} · {accountText(row)}
+								<!-- The margin is here so that a tag on its own line isn't indented -->
+								<span class="mr-1">
+									{row.categoryName}{row.kind === 'income' ? ' (income)' : ''} · {accountText(row)}
+								</span>
+								{#if data.showAddedBy}
+									<span
+										class="inline-block rounded-md border border-stone-300 px-1.5 text-xs leading-5 wrap-anywhere dark:border-stone-700"
+									>
+										<span class="sr-only">Added by</span>
+										{row.addedBy}
+									</span>
+								{/if}
 							</span>
 							{#if row.notes}
 								<span class="block text-sm wrap-anywhere text-stone-600 dark:text-stone-400">

@@ -8,6 +8,7 @@ import {
 	type ExpenseFigure,
 	type HomeScreen,
 	type Preferences,
+	type ShowSwitch,
 	type Theme
 } from '../../domain/preferences.ts';
 import type { Db } from '../db/connection.ts';
@@ -20,7 +21,11 @@ export function getPreferences(db: Db, userId: number): Preferences {
 			theme: userPreferences.theme,
 			homeScreen: userPreferences.homeScreen,
 			expenseFigure: userPreferences.expenseFigure,
-			advancedMode: userPreferences.advancedMode,
+			showCharts: userPreferences.showCharts,
+			showExtraStats: userPreferences.showExtraStats,
+			showRearrange: userPreferences.showRearrange,
+			showReimbursableSwitch: userPreferences.showReimbursableSwitch,
+			showAddedBy: userPreferences.showAddedBy,
 			countReimbursable: userPreferences.countReimbursable,
 			showExpected: userPreferences.showExpected
 		})
@@ -47,11 +52,10 @@ export function saveShowExpected(db: Db, userId: number, showExpected: boolean):
 }
 
 /** What the display form supplies. */
-export interface DisplayInput {
+export interface DisplayInput extends Record<ShowSwitch, boolean> {
 	theme: string;
 	homeScreen: string;
 	expenseFigure: string;
-	advancedMode: boolean;
 	/** The month page's cards that start open. */
 	openSections: readonly string[];
 	/** The year page's cards that start open. */
@@ -60,7 +64,7 @@ export interface DisplayInput {
 
 /** Saves how the app looks for one person. Returns false, changing nothing, for an unknown choice. */
 export function saveDisplay(db: Db, userId: number, input: DisplayInput): boolean {
-	const { theme, homeScreen, expenseFigure, advancedMode, openSections, openYearSections } = input;
+	const { theme, homeScreen, expenseFigure, openSections, openYearSections } = input;
 	if (
 		!Object.hasOwn(THEMES, theme) ||
 		!Object.hasOwn(HOME_SCREENS, homeScreen) ||
@@ -74,7 +78,11 @@ export function saveDisplay(db: Db, userId: number, input: DisplayInput): boolea
 		theme: theme as Theme,
 		homeScreen: homeScreen as HomeScreen,
 		expenseFigure: expenseFigure as ExpenseFigure,
-		advancedMode
+		showCharts: input.showCharts,
+		showExtraStats: input.showExtraStats,
+		showRearrange: input.showRearrange,
+		showReimbursableSwitch: input.showReimbursableSwitch,
+		showAddedBy: input.showAddedBy
 	};
 	return db.transaction(
 		(tx) => {

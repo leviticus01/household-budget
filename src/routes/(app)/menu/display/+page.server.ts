@@ -31,7 +31,11 @@ export const actions = {
 			homeScreen: textField(form, 'homeScreen'),
 			expenseFigure: textField(form, 'expenseFigure'),
 			// A switch that is off isn't sent
-			advancedMode: form.has('advancedMode'),
+			showCharts: form.has('showCharts'),
+			showExtraStats: form.has('showExtraStats'),
+			showRearrange: form.has('showRearrange'),
+			showReimbursableSwitch: form.has('showReimbursableSwitch'),
+			showAddedBy: form.has('showAddedBy'),
 			openSections: PAGE_SECTIONS.filter((section) => form.has(section)),
 			openYearSections: YEAR_SECTIONS.filter((section) => form.has(yearFieldName(section)))
 		});

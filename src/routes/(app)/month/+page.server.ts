@@ -65,7 +65,8 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		/** The cards that start open. */
 		openSections: listOpenSections(db, locals.user.id),
 		/** Whether cards and categories are being put in a different order. */
-		isArranging: url.searchParams.has('arrange') && getPreferences(db, locals.user.id).advancedMode,
+		isArranging:
+			url.searchParams.has('arrange') && getPreferences(db, locals.user.id).showRearrange,
 		start: getMonthStart(db, period),
 		/** Whether the running total's starting balance is being entered. */
 		isEditingStart: url.searchParams.has('start')

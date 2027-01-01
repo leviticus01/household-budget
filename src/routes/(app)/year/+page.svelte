@@ -28,10 +28,10 @@
 			? sum(data.expected.summary.monthly.map((m) => surplusOf(m, countReimbursable)))
 			: null
 	);
-	/** Set against the percentages of the year's plan. Only in advanced mode, for the current year. */
-	const progress = $derived(data.preferences.advancedMode ? data.progress : null);
+	/** Set against the percentages of the year's plan. One of the additional stats, for the current year. */
+	const progress = $derived(data.preferences.showExtraStats ? data.progress : null);
 	const chosenWhere = $derived(
-		data.preferences.advancedMode ? ", as chosen in the Month page's Overview" : ''
+		data.preferences.showReimbursableSwitch ? ", as chosen in the Month page's Overview" : ''
 	);
 	const hasReimbursable = $derived(summary.uncounted.some((r) => isReimbursable(r.category)));
 
@@ -169,11 +169,13 @@
 {/snippet}
 
 {#snippet chart()}
-	<CollapsibleCard title="Income and expenses" bind:isOpen={isOpen.chart}>
-		<div class="p-4">
-			<IncomeExpensesChart year={data.year} monthly={summary.monthly} />
-		</div>
-	</CollapsibleCard>
+	{#if data.preferences.showCharts}
+		<CollapsibleCard title="Income and expenses" bind:isOpen={isOpen.chart}>
+			<div class="p-4">
+				<IncomeExpensesChart year={data.year} monthly={summary.monthly} />
+			</div>
+		</CollapsibleCard>
+	{/if}
 {/snippet}
 
 {#snippet expenses()}
@@ -260,7 +262,7 @@
 <ArrangeHeading
 	title={String(data.year)}
 	href={resolve(`/(app)/year?year=${data.year}`)}
-	canArrange={data.preferences.advancedMode}
+	canArrange={data.preferences.showRearrange}
 	isArranging={data.isArranging}
 	help="Drag a card by its handle. The arrow keys work on a handle too. Only you see this order."
 />

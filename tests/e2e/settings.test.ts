@@ -434,7 +434,7 @@ test('the year’s cards start as that person chose, whatever their order', asyn
 	await startsOpen(page, 'year').getByRole('switch', { name: 'Income', exact: true }).uncheck();
 	await startsOpen(page, 'year').getByRole('switch', { name: 'Monthly summary' }).uncheck();
 	// Another test switches it off for this person, and Rearrange needs it
-	await page.getByRole('switch', { name: 'Advanced mode' }).check();
+	await page.getByRole('switch', { name: 'Rearrange button' }).check();
 	expect(await overflow(page)).toBe(0);
 	await save(page);
 	await expect(status(page)).toHaveText('Saved.');
@@ -515,7 +515,7 @@ test('expenses show what is left, spent or used on the month and year', async ({
 	await expect(field(page, 'Show expenses as').locator('option:checked')).toHaveText('% used');
 });
 
-test('theme, home screen and advanced mode are each person’s own', async ({ page, browser }) => {
+test('theme, home screen and what shows are each person’s own', async ({ page, browser }) => {
 	const background = (on: Page) =>
 		on.evaluate(() => getComputedStyle(document.querySelector('header')!).backgroundColor);
 	await page.emulateMedia({ colorScheme: 'light' });
@@ -560,7 +560,11 @@ test('theme, home screen and advanced mode are each person’s own', async ({ pa
 	await page.goto('/menu/display');
 	await field(page, 'Theme').selectOption({ label: 'Dark' });
 	await field(page, 'Home screen').selectOption({ label: 'Transactions' });
-	await page.getByRole('switch', { name: 'Advanced mode' }).uncheck();
+	// Each one hides only its own part
+	for (const name of ['Charts', 'Additional stats', 'Rearrange button']) {
+		await page.getByRole('switch', { name }).uncheck();
+	}
+	expect(await overflow(page)).toBe(0);
 	await save(page);
 	await expect(status(page)).toHaveText('Saved.');
 	// It changes at once, and is already there when a page loads
@@ -574,13 +578,29 @@ test('theme, home screen and advanced mode are each person’s own', async ({ pa
 	await expect(grocery(page)).toContainText('$100 of $0 spent');
 	await expect(grocery(page)).not.toContainText('of income');
 	await expect(pie(page)).toBeHidden();
-	// Without the switch, Reimbursable counts
-	await expect(count).toBeHidden();
-	await expect(overview).toContainText('$860');
+	// Still there, and still left out
+	await expect(count).not.toBeChecked();
+	await expect(overview).toContainText('$900');
 	await expect(page.getByRole('link', { name: 'Rearrange' })).toBeHidden();
 	await page.goto('/month?month=2032-01&arrange=1');
 	await expect(grocery(page)).toBeVisible();
 	await expect(page.getByRole('button', { name: /^Move/ })).toHaveCount(0);
+
+	const food = page.getByRole('listitem').filter({ hasText: 'Settings stats food' });
+	await page.goto('/transactions?month=2032-01');
+	await expect(food).toContainText('Added by Lee');
+	await page.goto('/menu/display');
+	await page.getByRole('switch', { name: 'Count Reimbursable switch' }).uncheck();
+	await page.getByRole('switch', { name: 'Added by' }).uncheck();
+	await save(page);
+	await expect(status(page)).toHaveText('Saved.');
+	await page.goto('/transactions?month=2032-01');
+	await expect(food).toBeVisible();
+	await expect(food).not.toContainText('Added by');
+	await page.goto('/month?month=2032-01');
+	// Without the switch, Reimbursable counts
+	await expect(count).toBeHidden();
+	await expect(overview).toContainText('$860');
 
 	await page.goto('/');
 	await expect(page).toHaveURL('/transactions');
@@ -605,6 +625,11 @@ test('theme, home screen and advanced mode are each person’s own', async ({ pa
 	await other.goto('/?month=2032-01');
 	await expect(other).toHaveURL('/month?month=2032-01');
 	await expect(pie(other)).toBeVisible();
+	// It names who entered it, not who is looking
+	await other.goto('/transactions?month=2032-01');
+	await expect(
+		other.getByRole('listitem').filter({ hasText: 'Settings stats food' })
+	).toContainText('Added by Lee');
 	await other.close();
 });
 

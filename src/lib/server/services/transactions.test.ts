@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { deleteUser } from '../auth/users.ts';
 import { accounts, categories, transactions, users } from '../db/schema.ts';
 import { useTestDatabase } from '../test-db.ts';
 import { listCategories } from './categories.ts';
@@ -408,6 +409,23 @@ describe('listTransactions', () => {
 	it('lists the months in use', () => {
 		expect(listTransactionMonths(context.db)).toEqual(['2027-02', '2027-01', '2026-12']);
 	});
+});
+
+it('names who entered each transaction, even after they are deleted', async () => {
+	add(groceries({ description: 'By Alex' }));
+	const id = add(groceries({ description: 'By Sam' }));
+	context.db.update(transactions).set({ createdBy: sam }).where(eq(transactions.id, id)).run();
+	const names = () =>
+		listTransactions(context.db, { oldestFirst: true }).rows.map((row) => [
+			row.description,
+			row.addedBy
+		]);
+	const before = names();
+	expect(before[0][1]).not.toBe(before[1][1]);
+
+	const { username } = context.db.select().from(users).where(eq(users.id, sam)).get()!;
+	expect(await deleteUser(context.db, username)).toMatchObject({ ok: true });
+	expect(names()).toEqual(before);
 });
 
 describe('suggestDescriptions', () => {

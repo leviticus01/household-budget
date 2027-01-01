@@ -47,7 +47,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - `/login` has `csr = false`. Client JavaScript there wipes a username typed before it starts.
 - Don't give a `<details>` in a form `open={false}`: it closes one that was opened before scripts load. Leave `open` out, as `TransactionForm` does.
 - In forms with client JavaScript, use `bind:value` on inputs, not `value=`. For a `<select>`, start the bound state as `undefined` and set `defaultValue`. Otherwise anything entered before scripts load is lost.
-- A deleted user can still have a row in `users`. Look people up with `findUser` or `listUsers`, which skip them, and give any other query that decides who may sign in or act an `isNull(users.deletedAt)`. Only the names on audits include them. A new table of one person's own rows must be added to `PERSONAL_TABLES` in `auth/users.ts`; a test checks.
+- A deleted user can still have a row in `users`. Look people up with `findUser` or `listUsers`, which skip them, and give any other query that decides who may sign in or act an `isNull(users.deletedAt)`. Only the names on audits and transactions include them. A new table of one person's own rows must be added to `PERSONAL_TABLES` in `auth/users.ts`; a test checks.
 - Save transactions only through `services/transactions.ts`. It holds the rules that depend on a category's kind, which the database can't check.
 - End-to-end tests run in parallel on one shared database (one per group with `npm run test:e2e`). A new Playwright project must be added to `GROUPS` in `tests/e2e/run-groups.ts` and the list in `.github/workflows/ci.yml` too. Give each its own descriptions and dates. Tests that add accounts or categories go in `settings.test.ts`, which runs after the rest because other tests check whole lists.
 - The running total's starting balance is shared and carries into every later month. An end-to-end test that needs one enters it for its own month, and never before January 2029, where a test expects none. Only `audits.test.ts` enters one for the current month, so it runs after everything else.
@@ -65,7 +65,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - The Menu pages were at `/settings` before 1.2.0. `src/routes/settings` redirects those addresses. Remove it, and its end-to-end test, in 2.0.0. The `settings` names left in the code, such as `settings-forms.ts` and the Playwright group, are only names.
 - `/` only redirects to the person's home screen. Link to the month page as `/month`.
 - The `dark:` classes follow `data-theme` on `<html>`, set in `hooks.server.ts`. Don't use `prefers-color-scheme` directly.
-- Show a surplus with `surplusOf`, never `surplusCents` alone: it adds Reimbursable unless that person switched it off. Get that choice from `countsReimbursable`, which is always true without advanced mode.
+- Show a surplus with `surplusOf`, never `surplusCents` alone: it adds Reimbursable unless that person switched it off. Get that choice from `countsReimbursable`, which is always true while that switch is hidden (`showReimbursableSwitch`).
 - The running total's starting balance is carried by `startingBalance` in `domain/running-total.ts`, never stored. `getMonthStart` returns its parts because the Reimbursable switch changes the figure before it is saved.
 - What a tab remembers is in `src/lib/tab-memory.ts`. A new filter in an address must be listed there to be kept. In end-to-end tests, two clicks on one tab within `DOUBLE_TAP_MS` are a double tap. After `goto` or `reload`, wait for `networkidle` before a test relies on a remembered place: nothing is remembered until scripts start.
 - When the Transactions page asks about a transaction just added (`match` or `repaid` in the address), leave `#t…` out of the address, as `placeOfAdded` does. Otherwise the page scrolls past the question. Playwright's `toBeVisible` doesn't notice that; use `toBeInViewport`.
@@ -74,10 +74,10 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - A new screen must be added to `SCREENS` in `tests/e2e/accessibility.test.ts`.
 - `expected.test.ts` is its own Playwright group, because it turns the switch on for a shared user.
 - The rule for what is still owed is in two places: `canBeReimbursed` in `domain/transactions.ts`, and `isOwed` in `services/transactions.ts` for SQL. Change both.
-- `advancedMode` is stored in the column `show_advanced_stats`.
+- What Display can show or hide is listed in `SHOW_SWITCHES` in `domain/preferences.ts`. `showExtraStats` is stored in the column `show_advanced_stats`, which was all of advanced mode before 1.3.0.
 - `page_sections` and `year_sections` each hold both card order and which cards start open. Saving either must keep the other. Both go through `services/page-sections.ts`.
 - Give a table `primaryKey({ autoIncrement: true })` if its rows can be deleted and forms send its id. Otherwise SQLite reuses a deleted newest id, and an old form changes the wrong row. `users` and `budgets` don't need it: no form sends a user's id, a user's row goes only when nothing refers to it, and budgets are found by year and category. Revisit that if either changes.
-- Never let a migration rebuild `transactions` just to add a column. Write `ALTER TABLE ... ADD` with the check inside it, as `0012`, `0013` and `0016` do.
+- Never let a migration rebuild `transactions` just to add a column. Write `ALTER TABLE ... ADD` with the check inside it, as `0012`, `0013` and `0016` do. `0019` does the same for `user_preferences`.
 - Read new migrations before committing. When Drizzle rebuilds a table to add a column, its copy step wrongly selects that column from the old table; see `0005`.
 
 ## Version notes

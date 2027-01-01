@@ -17,7 +17,14 @@
 		type PageSection,
 		type YearSection
 	} from '#lib/domain/page-sections.ts';
-	import { EXPENSE_FIGURES, HOME_SCREENS, THEMES } from '#lib/domain/preferences.ts';
+	import {
+		EXPENSE_FIGURES,
+		HOME_SCREENS,
+		SHOW_SWITCHES,
+		SHOW_SWITCH_NAMES,
+		THEMES,
+		type ShowSwitch
+	} from '#lib/domain/preferences.ts';
 	import { pageTitle } from '#lib/page-title.ts';
 	import type { PageProps } from './$types';
 
@@ -42,7 +49,12 @@
 	);
 
 	const start = untrack(() => data.preferences);
-	let advancedMode = $state(start.advancedMode);
+	const isShown = $state(
+		Object.fromEntries(SHOW_SWITCH_NAMES.map((name) => [name, start[name]])) as Record<
+			ShowSwitch,
+			boolean
+		>
+	);
 	// These start undefined to keep choices made before Svelte starts; see TransactionForm
 	let theme = $state<string>();
 	let homeScreen = $state<string>();
@@ -111,18 +123,17 @@
 			</select>
 		{/snippet}
 	</Field>
-	<Switch
-		name="advancedMode"
-		label="Advanced mode"
-		help="More figures, such as the spending pie chart and percentages of income, and controls to rearrange cards and leave Reimbursable out of the surplus. When off, Reimbursable always counts."
-		bind:checked={advancedMode}
-	/>
-	{#snippet cards(title: string, switches: Snippet)}
+	{#snippet switchGroup(title: string, switches: Snippet)}
 		<fieldset class="border-t border-stone-200 pt-4 dark:border-stone-800">
 			<legend class="sr-only">{title}</legend>
 			<p aria-hidden="true" class="mb-3 text-sm text-stone-600 dark:text-stone-400">{title}</p>
 			<div class="flex flex-col gap-4">{@render switches()}</div>
 		</fieldset>
+	{/snippet}
+	{#snippet showSwitches()}
+		{#each SHOW_SWITCH_NAMES as name (name)}
+			<Switch {name} {...SHOW_SWITCHES[name]} bind:checked={isShown[name]} />
+		{/each}
 	{/snippet}
 	{#snippet monthSwitches()}
 		{#each data.sections as section (section)}
@@ -138,8 +149,9 @@
 			/>
 		{/each}
 	{/snippet}
-	{@render cards('Cards that start open on the month page', monthSwitches)}
-	{@render cards('Cards that start open on the year page', yearSwitches)}
+	{@render switchGroup('Show', showSwitches)}
+	{@render switchGroup('Cards that start open on the month page', monthSwitches)}
+	{@render switchGroup('Cards that start open on the year page', yearSwitches)}
 	<button disabled={save.submitting} class={primaryButtonClass}>
 		{save.submitting ? 'Saving…' : 'Save'}
 	</button>

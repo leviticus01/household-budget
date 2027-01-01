@@ -36,7 +36,7 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		/** The cards that start open. */
 		openSections: listOpenYearSections(db, locals.user.id),
 		/** Whether the cards are being put in a different order. */
-		isArranging: url.searchParams.has('arrange') && getPreferences(db, locals.user.id).advancedMode
+		isArranging: url.searchParams.has('arrange') && getPreferences(db, locals.user.id).showRearrange
 	};
 };
 

@@ -10,7 +10,7 @@ import {
 	movesMoney
 } from '../../domain/transactions.ts';
 import type { Db } from '../db/connection.ts';
-import { accounts, categories, transactions } from '../db/schema.ts';
+import { accounts, categories, transactions, users } from '../db/schema.ts';
 
 export const MAX_DESCRIPTION_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 2000;
@@ -269,11 +269,14 @@ export function listTransactions(db: Db, filters: TransactionFilters, limit = -1
 			accountName: accounts.name,
 			accountType: accounts.type,
 			toAccountId: transactions.toAccountId,
-			toAccountName: toAccounts.name
+			toAccountName: toAccounts.name,
+			/** Kept even once that person is deleted. */
+			addedBy: users.displayName
 		})
 		.from(transactions)
 		.innerJoin(categories, eq(categories.id, transactions.categoryId))
 		.innerJoin(accounts, eq(accounts.id, transactions.accountId))
+		.innerJoin(users, eq(users.id, transactions.createdBy))
 		.leftJoin(toAccounts, eq(toAccounts.id, transactions.toAccountId))
 		.where(where)
 		.orderBy(order(transactions.date), order(transactions.id))

@@ -134,6 +134,13 @@
       "when": 1798308766395,
       "tag": "0018_expected_transactions",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798842386300,
+      "tag": "0019_separate_show_settings",
+      "breakpoints": true
     }
   ]
 }

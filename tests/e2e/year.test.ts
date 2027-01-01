@@ -215,19 +215,21 @@ test('the year works without JavaScript', async ({ browser }) => {
 	await page.close();
 });
 
-test('the year as home screen, with advanced mode off', async ({ page }) => {
+test('the year as home screen, with charts, stats and Rearrange hidden', async ({ page }) => {
 	await signIn(page, robin);
 	await expect(page).toHaveURL('/month');
 	await page.goto('/menu/display');
 	await field(page, 'Home screen').selectOption({ label: 'Year' });
-	await page.getByRole('switch', { name: 'Advanced mode' }).uncheck();
+	for (const name of ['Charts', 'Additional stats', 'Rearrange button']) {
+		await page.getByRole('switch', { name }).uncheck();
+	}
 	await save(page);
 	await expect(page.getByRole('status')).toHaveText('Saved.');
 	await page.getByRole('link', { name: 'Household Budget' }).click();
 	await expect(page).toHaveURL('/year');
-	await expect(card(page, 'Income and expenses').locator('[data-month]')).toHaveCount(12);
-	await expect(page.getByRole('link', { name: 'Rearrange' })).toBeHidden();
 	await expect(card(page, 'Year to date')).toContainText('planned to date');
+	await expect(card(page, 'Income and expenses')).toBeHidden();
+	await expect(page.getByRole('link', { name: 'Rearrange' })).toBeHidden();
 	await expect(card(page, 'Year to date')).not.toContainText('Year passed');
 
 	await page.getByRole('button', { name: 'Sign out' }).click();

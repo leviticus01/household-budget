@@ -204,7 +204,11 @@ it('0009 and later keep preferences, with the usual choice for each new one', ()
 				theme: 'dark',
 				homeScreen: 'year',
 				expenseFigure: 'left',
-				advancedMode: false,
+				showCharts: false,
+				showExtraStats: false,
+				showRearrange: false,
+				showReimbursableSwitch: false,
+				showAddedBy: true,
 				countReimbursable: true,
 				showExpected: false
 			},
@@ -213,7 +217,11 @@ it('0009 and later keep preferences, with the usual choice for each new one', ()
 				theme: 'light',
 				homeScreen: 'month',
 				expenseFigure: 'left',
-				advancedMode: true,
+				showCharts: true,
+				showExtraStats: true,
+				showRearrange: true,
+				showReimbursableSwitch: true,
+				showAddedBy: true,
 				countReimbursable: true,
 				showExpected: false
 			}

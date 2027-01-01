@@ -5,9 +5,9 @@ export const sam = { username: 'sam', displayName: 'Sam', password: 'sam-test-pa
 
 /** Changes how the month page looks, which would hide what other tests look for. */
 export const kim = { username: 'kim', displayName: 'Kim', password: 'kim-test-password' };
-/** Changes their theme, home screen and advanced mode. */
+/** Changes their theme, home screen and what Display shows. */
 export const lee = { username: 'lee', displayName: 'Lee', password: 'lee-test-password' };
-/** Makes the year their home screen, with advanced mode off, then chooses which year cards start open. */
+/** Makes the year their home screen, with charts, additional stats and Rearrange hidden, then chooses which year cards start open. */
 export const robin = { username: 'robin', displayName: 'Robin', password: 'robin-test-password' };
 /** Leaves Reimbursable out of the surplus, and rearranges the year. */
 export const drew = { username: 'drew', displayName: 'Drew', password: 'drew-test-password' };

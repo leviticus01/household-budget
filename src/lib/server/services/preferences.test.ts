@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
-import { DEFAULT_PREFERENCES } from '../../domain/preferences.ts';
+import { DEFAULT_PREFERENCES, SHOW_SWITCH_NAMES } from '../../domain/preferences.ts';
 import { users } from '../db/schema.ts';
 import { useTestDatabase } from '../test-db.ts';
 import { listOpenSections, listOpenYearSections } from './page-sections.ts';
@@ -29,7 +29,11 @@ const CHOSEN: DisplayInput = {
 	theme: 'dark',
 	homeScreen: 'transactions',
 	expenseFigure: 'used',
-	advancedMode: false,
+	showCharts: false,
+	showExtraStats: true,
+	showRearrange: false,
+	showReimbursableSwitch: true,
+	showAddedBy: false,
 	openSections: ['income'],
 	openYearSections: ['chart', 'monthly']
 };
@@ -41,7 +45,11 @@ it("saves one person's choices, and changes them again", () => {
 		theme: 'dark',
 		homeScreen: 'transactions',
 		expenseFigure: 'used',
-		advancedMode: false,
+		showCharts: false,
+		showExtraStats: true,
+		showRearrange: false,
+		showReimbursableSwitch: true,
+		showAddedBy: false,
 		countReimbursable: true,
 		showExpected: false
 	});
@@ -51,6 +59,12 @@ it("saves one person's choices, and changes them again", () => {
 
 	expect(saveDisplay(context.db, alex, { ...CHOSEN, theme: 'light' })).toBe(true);
 	expect(getPreferences(context.db, alex).theme).toBe('light');
+});
+
+it.each(SHOW_SWITCH_NAMES)('saves %s by itself', (name) => {
+	const others = Object.fromEntries(SHOW_SWITCH_NAMES.map((n) => [n, n !== name]));
+	saveDisplay(context.db, alex, { ...CHOSEN, ...others });
+	expect(getPreferences(context.db, alex)).toMatchObject(others);
 });
 
 it('saves whether Reimbursable counts without changing the display, and the other way round', () => {

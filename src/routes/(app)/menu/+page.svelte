@@ -44,7 +44,7 @@
 	const SETTINGS: Link[] = [
 		{
 			name: 'Display',
-			about: 'Theme, home screen, advanced mode and cards, only for you',
+			about: 'Theme, home screen, what to show and cards, only for you',
 			href: resolve('/(app)/menu/display')
 		},
 		{

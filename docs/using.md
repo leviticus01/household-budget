@@ -31,26 +31,27 @@ A device stays signed in until it goes unused for 90 days. After 5 failed sign-i
   - **Amount** is signed as in the list. Transfers and card payments have no sign, because the money only moved.
   - **Running total change** is what each transaction added to the running total or took from it, so the column adds up to the effect of them all. It follows your **Count Reimbursable** switch. Starting balances aren't transactions, so they aren't in the file.
   - An apostrophe is added in front of text that a spreadsheet would run as a formula, such as `=1+1`.
+- Each transaction shows the name of whoever added it, even after someone else edits it. To hide the names, switch off **Added by** in **Menu**, then **Display**.
 - Tap a transaction in any list to edit or delete it. Anyone in the household can change any of them.
 
 ## Month
 
 - This page opens first unless you choose Year or Transactions in **Menu**, then **Display**. It compares each category with its budget. Anything over budget is shown in red with the amount it is over. Tap a category to see its transactions for that month.
-- With **Advanced mode** on, tap **Rearrange**, then drag the cards by their handles. Tap a card's title to open it and drag the categories inside, which stay within their own list. Tap **Done** when you finish. The order is yours alone, and forms use it too.
+- Tap **Rearrange**, then drag the cards by their handles. Tap a card's title to open it and drag the categories inside, which stay within their own list. Tap **Done** when you finish. The order is yours alone, and forms use it too.
 - Tap a section's title to close or open it. All of them start open until you choose otherwise in **Menu**, then **Display**.
 - Change month with the arrows or the list. Double tap **Month** in the bottom bar to return to the current one.
-- The pie in **Overview** shows the five largest categories and gathers the rest. Its percentages are of total spending. The pie and the percentages of income show only in advanced mode. Each category's own percentage is of income received that month, and appears once there is some.
+- The pie in **Overview** shows the five largest categories and gathers the rest. Its percentages are of total spending. Each category's own percentage is of income received that month, and appears once there is some.
 - **Running total** shows how much money you have available: the month's starting balance plus its surplus, and any transfers with external accounts. Money spent on a card counts straight away, and paying the card changes nothing. It says **Not set** until you enter a starting balance, described below. A transfer to an external account lowers it, and one from an external account raises it; neither changes the surplus. Transfers between your own accounts change nothing.
 - **Surplus** is income received minus total spending. Total spending includes Savings and Investments, which are listed under Other. Transfers and card payments are never counted.
-- **Count Reimbursable**, under Reimbursable in the **Other** card, starts on. Money you pay out in Reimbursable then lowers that month's surplus, and money paid back raises it, so the two cancel out even in different months. Switch it off to leave Reimbursable out. The choice is yours alone, is remembered, and also applies to the surplus on the Year page. The switch shows only in advanced mode; without it, Reimbursable always counts. Income, total spending and percent budgets never include Reimbursable.
+- **Count Reimbursable**, under Reimbursable in the **Other** card, starts on. Money you pay out in Reimbursable then lowers that month's surplus, and money paid back raises it, so the two cancel out even in different months. Switch it off to leave Reimbursable out. The choice is yours alone, is remembered, and also applies to the surplus on the Year page. You can hide the switch in **Display**; Reimbursable then always counts. Income, total spending and percent budgets never include Reimbursable.
 - A budget set as a percent of income follows income received so far. In a future month it uses planned income.
 
 ## Year
 
 - Choose the year with the arrows or the list. Double tap **Year** in the bottom bar to return to the current one.
-- With **Advanced mode** on, tap **Rearrange** to drag the cards into your own order, which is separate from the Month page's.
+- Tap **Rearrange** to drag the cards into your own order, which is separate from the Month page's.
 - Tap a card's title to close or open it. All of them start open until you choose otherwise in **Menu**, then **Display**.
-- **Year to date** starts with the **Surplus**: the year's income minus spending so far, counting Reimbursable when the Month page does. Below it, the card says whether income and spending are ahead of or behind plan. This month's budget counts a day at a time, so a bill paid on the 1st looks behind at first. In advanced mode, the current year also shows how much of it has passed, such as 97.8% on December 23, and how much of the year's plan has been received and spent. Close percentages mean you are on track.
+- **Year to date** starts with the **Surplus**: the year's income minus spending so far, counting Reimbursable when the Month page does. Below it, the card says whether income and spending are ahead of or behind plan. This month's budget counts a day at a time, so a bill paid on the 1st looks behind at first. The current year also shows how much of it has passed, such as 97.8% on December 23, and how much of the year's plan has been received and spent. Close percentages mean you are on track.
 - **Income and expenses** charts each month. Tap a month for its figures, or read them all under **Monthly summary**.
 - Each category shows its budget for the year, what is left, what has been spent and the percentage used. Tap it for its 12 months, what remains and the monthly average. Income categories show what has been received, and how far above or below plan it is.
 - A transaction dated after today shows in its month straight away. It joins the year's other figures when its date arrives.
@@ -103,7 +104,12 @@ It has three groups: **Finances**, **Settings** and **About**. The version you a
 - **Totals**, at the top of **Plan Budget Amounts**, adds up income, expenses and money set aside, per month and per year, and shows what is left over. A minus sign means more is planned than comes in. A percent budget counts as that percent of planned income. A budget for a single month counts only in the year. Archived categories are left out.
 - **Different for one month** gives a single month its own budget. It keeps it when the year's budget changes, until you tap **Remove**.
 - To start a new year, go to it in **Plan Budget Amounts** and tap **Copy … budgets**. It fills in only what the new year doesn't have yet, and leaves out archived categories and budgets for single months.
-- **Display** sets the light or dark theme, which screen opens first, and which cards start open on the Month and Year pages. **Show expenses as** chooses the main figure beside each expense on the Month and Year pages: **$ left**, **$ spent** or **% used**. **Advanced mode** starts on, and adds the pie chart, percentages of income, **Rearrange** and **Count Reimbursable**. Turning it off keeps the order you chose.
+- **Display** sets the light or dark theme, which screen opens first, and which cards start open on the Month and Year pages. **Show expenses as** chooses the main figure beside each expense on the Month and Year pages: **$ left**, **$ spent** or **% used**. The switches under **Show** all start on, and hide what you don't use:
+  - **Charts**: the pie chart on the Month page, and **Income and expenses** on the Year page.
+  - **Additional stats**: percentages of income on the Month page. On the Year page, how much of the year has passed and how much of its plan is used.
+  - **Rearrange button**: hiding it keeps the order you chose.
+  - **Count Reimbursable switch**: while it is hidden, Reimbursable always counts in the surplus.
+  - **Added by**: the name on each transaction.
 - **User** is where you change your password.
 - **Display** and **User** affect only you. Everything under **Finances** is shared, except the switch that shows expected transactions.
 - **What's new** lists what each version changed. **User guide** opens this guide on GitHub, which needs the internet.

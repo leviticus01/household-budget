@@ -135,7 +135,7 @@ describe('deleteUser', () => {
 		createSession(context.db, 'secret', userId, new Date());
 		context.db
 			.insert(userPreferences)
-			.values({ userId, theme: 'dark', homeScreen: 'year', advancedMode: true })
+			.values({ userId, theme: 'dark', homeScreen: 'year', showExtraStats: true })
 			.run();
 		context.db
 			.insert(categoryPositions)

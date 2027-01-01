@@ -90,7 +90,7 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	if (!locals.user) redirect(303, '/login');
 	const today = todayIn(TZ);
 	const { rows, ...list } = listFor(url.searchParams, today);
-	const { showExpected } = getPreferences(db, locals.user.id);
+	const { showExpected, showAddedBy } = getPreferences(db, locals.user.id);
 	// Set just after adding a transaction that looks like an expected one
 	const addedId = showExpected ? readId(url.searchParams.get('match')) : null;
 	const match = addedId ? findExpectedFor(db, addedId) : null;
@@ -99,6 +99,8 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	const repaid = repaymentId ? findRepaidBy(db, repaymentId) : [];
 	return {
 		list,
+		/** Whether to name who entered each transaction. */
+		showAddedBy,
 		/** Expected transactions that are due. Empty for someone who has them switched off. */
 		waiting: showExpected ? listWaiting(db, today) : [],
 		/** Transactions that are pending or owed, which To-Do lists after those. */

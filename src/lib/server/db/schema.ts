@@ -173,13 +173,23 @@ export const userPreferences = sqliteTable(
 		theme: text('theme').$type<Theme>().notNull(),
 		homeScreen: text('home_screen').$type<HomeScreen>().notNull(),
 		expenseFigure: text('expense_figure').$type<ExpenseFigure>().notNull().default('left'),
-		// Called advanced stats when the column was added
-		advancedMode: integer('show_advanced_stats', { mode: 'boolean' }).notNull(),
+		showCharts: integer('show_charts', { mode: 'boolean' }).notNull().default(true),
+		// Was all of advanced mode before 1.3.0
+		showExtraStats: integer('show_advanced_stats', { mode: 'boolean' }).notNull(),
+		showRearrange: integer('show_rearrange', { mode: 'boolean' }).notNull().default(true),
+		showReimbursableSwitch: integer('show_reimbursable_switch', { mode: 'boolean' })
+			.notNull()
+			.default(true),
+		showAddedBy: integer('show_added_by', { mode: 'boolean' }).notNull().default(true),
 		countReimbursable: integer('count_reimbursable', { mode: 'boolean' }).notNull().default(true),
 		showExpected: integer('show_expected', { mode: 'boolean' }).notNull().default(false)
 	},
 	(t) => [
-		check('user_preferences_stats_check', isBoolean(t.advancedMode)),
+		check('user_preferences_charts_check', isBoolean(t.showCharts)),
+		check('user_preferences_stats_check', isBoolean(t.showExtraStats)),
+		check('user_preferences_rearrange_check', isBoolean(t.showRearrange)),
+		check('user_preferences_reimbursable_switch_check', isBoolean(t.showReimbursableSwitch)),
+		check('user_preferences_added_by_check', isBoolean(t.showAddedBy)),
 		check('user_preferences_reimbursable_check', isBoolean(t.countReimbursable)),
 		check('user_preferences_expected_check', isBoolean(t.showExpected))
 	]

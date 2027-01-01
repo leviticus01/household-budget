@@ -33,11 +33,13 @@
 	let { data, form }: PageProps = $props();
 
 	const summary = $derived(data.summary);
-	const isAdvanced = $derived(data.preferences.advancedMode);
+	const preferences = $derived(data.preferences);
 	/** How this person wants expenses shown. */
 	const figure = $derived(data.preferences.expenseFigure);
 	/** What each category's share is worked out from. Null leaves the shares out. */
-	const incomeCents = $derived(isAdvanced ? summary.incomeTotals.actualCents : null);
+	const incomeCents = $derived(
+		preferences.showExtraStats ? summary.incomeTotals.actualCents : null
+	);
 	const spending = $derived([...summary.expenses, ...summary.saving]);
 	const slices = $derived(spendingSlices(spending));
 
@@ -45,7 +47,7 @@
 	const lastReimbursable = $derived(summary.uncounted.findLast((r) => isReimbursable(r.category)));
 	// Changes the figure at once, without waiting for the choice to be saved
 	let countReimbursable = $state(untrack(() => data.preferences.countReimbursable));
-	const isCounted = $derived(countsReimbursable({ advancedMode: isAdvanced, countReimbursable }));
+	const isCounted = $derived(countsReimbursable({ ...preferences, countReimbursable }));
 	const surplusCents = $derived(surplusOf(summary, isCounted));
 
 	// Only where each card starts: from then on it stays as it was left, even when the month changes
@@ -177,7 +179,7 @@
 					</div>
 				{/if}
 			</dl>
-			{#if isAdvanced && slices.length > 0}
+			{#if preferences.showCharts && slices.length > 0}
 				<div class="mt-4 border-t border-stone-200 pt-4 dark:border-stone-800">
 					<SpendingPie
 						{slices}
@@ -284,7 +286,7 @@
 							{actualCents}
 							outlook={outlookIn('uncounted', row)}
 						>
-							{#if isAdvanced && category.id === lastReimbursable?.category.id}
+							{#if preferences.showReimbursableSwitch && category.id === lastReimbursable?.category.id}
 								<div class="px-4 pt-1 pb-3">
 									<SavedSwitch
 										action="?month={data.month}&/countReimbursable"
@@ -311,7 +313,7 @@
 <ArrangeHeading
 	title={data.isCurrent ? 'This month' : data.monthName}
 	href={resolve(`/(app)/month?month=${data.month}`)}
-	canArrange={isAdvanced}
+	canArrange={preferences.showRearrange}
 	isArranging={data.isArranging}
 	help="Drag a card by its handle, or open it to drag its categories. The arrow keys work on a handle too. Only you see this order."
 />
