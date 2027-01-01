@@ -1,17 +1,11 @@
 <script lang="ts">
-	import { afterNavigate, goto } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
-	import {
-		DOUBLE_TAP_MS,
-		placeOf,
-		readPlaces,
-		savePlaces,
-		tabOf,
-		type Tab,
-		type TabPlaces
-	} from '#lib/tab-memory.ts';
+	import { DOUBLE_TAP_MS, tabOf, type Tab } from '#lib/tab-memory.ts';
+	import type { Places } from './tab-places.svelte.ts';
+
+	let { places }: { places: Places } = $props();
 
 	const linkClass =
 		'flex min-h-14 min-w-11 touch-manipulation flex-auto flex-col items-center justify-center gap-0.5 text-xs font-medium text-stone-600 [&[aria-current]]:text-emerald-800 dark:text-stone-400 dark:[&[aria-current]]:text-emerald-400';
@@ -24,30 +18,11 @@
 		return id?.startsWith('/(app)/menu/') ? 'true' : current('/(app)/menu');
 	}
 
-	let places = $state.raw<TabPlaces>({});
-
-	function remember() {
-		const tab = tabOf(page.url.pathname);
-		const place = placeOf(page.url);
-		if (!tab || !place) return;
-		places = { ...places, [tab]: place };
-		savePlaces(places);
-	}
-
-	onMount(() => {
-		places = readPlaces();
-		remember();
-	});
-	afterNavigate(({ type }) => {
-		// `onMount` reads what was saved first
-		if (type !== 'enter') remember();
-	});
-
 	/** Where a tab leads: where it was left, or its start before there is anything to return to. */
 	function hrefOf(tab: Tab): string {
 		// From a page inside Menu, its tab leads back up to the list
 		if (tab === '/menu' && tabOf(page.url.pathname) === tab) return tab;
-		return places[tab] ?? tab;
+		return places.of(tab);
 	}
 
 	let lastTap: { tab: Tab; time: number } | null = null;
@@ -71,7 +46,7 @@
      width instead of being equal, because "Transactions" needs more than half on a narrow phone. -->
 <nav
 	aria-label="Main"
-	class="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] dark:border-stone-800 dark:bg-stone-900"
+	class="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden dark:border-stone-800 dark:bg-stone-900"
 >
 	<div class="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
 		<div class="flex">

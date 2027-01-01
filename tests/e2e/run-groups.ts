@@ -7,7 +7,8 @@ const GROUPS = [
 	{ name: 'phone', port: 4181, workers: 4 },
 	{ name: 'settings', port: 4182, workers: 2 },
 	{ name: 'audits', port: 4183, workers: 1 },
-	{ name: 'expected', port: 4184, workers: 1 }
+	{ name: 'expected', port: 4184, workers: 1 },
+	{ name: 'desktop', port: 4185, workers: 2 }
 ];
 
 function run(command: string, args: string[], env: NodeJS.ProcessEnv = {}) {

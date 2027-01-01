@@ -1,6 +1,6 @@
 import { expect, test as setup } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
-import { alex, drew, jo, kim, lee, pat, robin, sam } from './users.ts';
+import { alex, drew, jo, kim, lee, max, pat, robin, sam } from './users.ts';
 
 function runScript(script: string, answers: string[] = []) {
 	const dataDir = process.env.E2E_DATA_DIR;
@@ -14,7 +14,7 @@ function runScript(script: string, answers: string[] = []) {
 
 const runUserCreate = (answers: string[]) => runScript('user:create', answers);
 
-for (const user of [alex, sam, kim, lee, robin, drew, jo, pat]) {
+for (const user of [alex, sam, kim, lee, robin, drew, jo, pat, max]) {
 	setup(`user:create adds ${user.displayName}`, () => {
 		const { username, displayName, password } = user;
 		const result = runUserCreate([username, displayName, password, password]);

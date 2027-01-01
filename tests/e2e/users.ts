@@ -16,6 +16,9 @@ export const jo = { username: 'jo', displayName: 'Jo', password: 'jo-test-passwo
 /** Changes their password. */
 export const pat = { username: 'pat', displayName: 'Pat', password: 'pat-test-password' };
 
+/** Uses the desktop layout. */
+export const max = { username: 'max', displayName: 'Max', password: 'max-test-password' };
+
 export async function submitLogin(page: Page, username: string, password: string) {
 	await page.goto('/login');
 	await page.getByLabel('Username').fill(username);

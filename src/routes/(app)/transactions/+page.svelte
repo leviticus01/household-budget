@@ -314,7 +314,7 @@
 {#if form?.done}
 	<!-- Above the bottom bar, so it is in view however far down the list you are, and nothing moves -->
 	<div
-		class="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 px-4"
+		class="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 px-4 lg:bottom-6 lg:left-60"
 	>
 		<div
 			class="pointer-events-auto mx-auto flex max-w-2xl items-center gap-3 rounded-xl bg-stone-900 py-1 pr-1 pl-4 text-white shadow-lg dark:bg-stone-100 dark:text-stone-900"

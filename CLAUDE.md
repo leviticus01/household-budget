@@ -63,6 +63,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - Percent budgets work for expense and saving categories, never income. A monthly override can be a percent too: read `percentBp` before `amountCents`, and don't turn one into a set amount.
 - Change accounts, categories and budgets only through their files in `services/`. They hold the locks on used ones, and remove budgets a category can no longer have.
 - The Menu pages were at `/settings` before 1.2.0. `src/routes/settings` redirects those addresses. Remove it, and its end-to-end test, in 2.0.0. The `settings` names left in the code, such as `settings-forms.ts` and the Playwright group, are only names.
+- The desktop layout starts at Tailwind's `lg` (64rem, 1024 px). `SideMenu` and `BottomNav` are both always on the page, with one hidden by CSS, so neither may repeat an id or text that a phone test expects once. Desktop tests go in `desktop.test.ts`, with the user `max`.
 - `/` only redirects to the person's home screen. Link to the month page as `/month`.
 - The `dark:` classes follow `data-theme` on `<html>`, set in `hooks.server.ts`. Don't use `prefers-color-scheme` directly.
 - Show a surplus with `surplusOf`, never `surplusCents` alone: it adds Reimbursable unless that person switched it off. Get that choice from `countsReimbursable`, which is always true while that switch is hidden (`showReimbursableSwitch`).
@@ -103,7 +104,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 | `npm run build` | Production build in `build/` |
 | `HOST=127.0.0.1 node --env-file=.env build` | Run the production build, on the `DATA_DIR` in `.env`, which may be **real** data, so set it. Without `HOST` it listens on `0.0.0.0` |
 | `npm test` / `npm run test:watch` | Unit tests, once / on change |
-| `npm run test:e2e` | All end-to-end tests, about twice as fast: builds once, then runs the four groups side by side, each with its own database |
+| `npm run test:e2e` | All end-to-end tests, about twice as fast: builds once, then runs the five groups side by side, each with its own database |
 | `npx playwright test` | End-to-end tests one group after another; builds the app first. Use it for a single file or test |
 | `npm run check` / `npm run lint` | Types / formatting and lint |
 | `npm run format` | Fix formatting |

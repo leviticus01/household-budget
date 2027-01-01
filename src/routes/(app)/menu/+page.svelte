@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { cardClass } from '#lib/components/styles.ts';
 	import { pageTitle } from '#lib/page-title.ts';
+	import { userGuideUrl } from '#lib/user-guide.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -62,8 +63,7 @@
 		{
 			name: 'User guide',
 			about: 'How to use the app. Opens GitHub',
-			// The guide as it was for the version that is running
-			href: `https://github.com/leviticus01/household-budget/blob/v${data.version}/docs/using.md`,
+			href: userGuideUrl(data.version),
 			isOutside: true
 		}
 	]);

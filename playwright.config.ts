@@ -29,7 +29,13 @@ const config = defineConfig({
 		{ name: 'create users', testMatch: 'users.setup.ts' },
 		{
 			name: 'phone',
-			testIgnore: ['users.setup.ts', 'settings.test.ts', 'audits.test.ts', 'expected.test.ts'],
+			testIgnore: [
+				'users.setup.ts',
+				'settings.test.ts',
+				'audits.test.ts',
+				'expected.test.ts',
+				'desktop.test.ts'
+			],
 			use: { ...devices['Pixel 7'] },
 			dependencies: ['create users']
 		},
@@ -54,6 +60,13 @@ const config = defineConfig({
 			testMatch: 'expected.test.ts',
 			use: { ...devices['Pixel 7'] },
 			dependencies: ['audits']
+		},
+		// The layout for windows from 1024 px wide. Every other group uses a phone.
+		{
+			name: 'desktop',
+			testMatch: 'desktop.test.ts',
+			use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+			dependencies: ['expected']
 		}
 	],
 	// Test the production build, served by the same Node server that is deployed

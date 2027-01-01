@@ -16,6 +16,10 @@
 	color-scheme: light dark;
 	/* Keeps whatever is scrolled to or focused clear of the header and bottom bar */
 	scroll-padding: calc(4rem + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom));
+	/* There is no bottom bar beside the desktop menu */
+	@media (width >= 64rem) {
+		scroll-padding-bottom: 1rem;
+	}
 }
 
 :root[data-theme='light'] {
