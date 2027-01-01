@@ -35,6 +35,7 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - An older version starts without complaint on a database that a newer one migrated. Going back past a migration means restoring the backup too.
 - `ADDRESS_HEADER` is safe only while Tailscale or Caddy, which replace the address a visitor sends, is the sole way in. `deploy/compose.caddy.yml` stops publishing the app's port, and `deploy/compose.yml` publishes it only on `127.0.0.1` for `tailscale serve`. With another way in, visitors could forge their address and get around the sign-in limit.
 - `deploy/` is what people install. The files ship inside the app image, and `install.sh` and `update.sh` copy them from there. A new one must be added to the list in both scripts. Test them with `tests/install/test.sh`, only on a computer made for it.
+- `release.yml` attaches `deploy/install.sh` to each GitHub release, which is where people download it. Don't rename or move it: the address on `main` must keep working too.
 - `.dockerignore` lists what may enter the image. A new file the build or a script needs must be added there, and to the last stage of the `Dockerfile` if it is needed at runtime. The build reads `package.json` for the version in Settings.
 - Never copy a live SQLite file. Use the backup script.
 - Tests use their own temporary database, never `./data/budget.db`. Call `setUpDatabase(file)`; importing `db/index.ts` opens the real one.

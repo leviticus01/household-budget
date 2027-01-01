@@ -1,4 +1,4 @@
-# Publishes the images when a version tag such as v1.2.3 is pushed.
+# Publishes the images, then a GitHub release, when a version tag such as v1.2.3 is pushed.
 name: Release
 
 on:
@@ -61,3 +61,34 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # Only once both images are out: the guides download install.sh from the newest release
+  release:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Take this version's text from the changelog
+        run: |
+          awk -v version="${GITHUB_REF_NAME#v}" '$1 == "##" { found = $2 == version; next } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
+      # gh uploads to a draft and publishes it last, so a published release always has its file.
+      # After a failed run, a draft may be left over: start it again.
+      - name: Create the release with install.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          draft="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft || echo none)"
+          if [[ "$draft" == false ]]; then
+            echo "$GITHUB_REF_NAME is already released"
+            exit 0
+          fi
+          if [[ "$draft" == true ]]; then
+            gh release delete "$GITHUB_REF_NAME" --yes
+          fi
+          gh release create "$GITHUB_REF_NAME" deploy/install.sh --verify-tag \
+            --title "Household Budget ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"

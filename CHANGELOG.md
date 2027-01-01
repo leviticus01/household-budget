@@ -12,6 +12,14 @@ Before 1.0.0, a minor version may also need something done by hand. It says so h
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
 
+## 1.1.2 (2027-01-01)
+
+Nothing in the app changes, and the database doesn't change either.
+
+### Changed
+
+- Each version now has its own page on GitHub, with these notes and the installer to download. The installer there has always passed every test first.
+
 ## 1.1.1 (2027-01-01)
 
 The app itself works as before, and the database doesn't change.

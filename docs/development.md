@@ -73,4 +73,6 @@ Replace `static/icon.svg` with a square picture that has nothing important near 
 2. Add the version to the top of the changelog, written for the people using the app, and say if it changes the database. A unit test checks that the numbers match.
 3. Commit, tag that commit with `git tag -a v1.2.0 -m "Version 1.2.0"`, and push both.
 
-GitHub then runs every test and publishes the images. Servers get them with `update.sh`.
+GitHub then runs every test, publishes the images, and creates a GitHub release with the changelog's text and `deploy/install.sh`. Servers get the images with `update.sh`; new installations download `install.sh` from the newest release.
+
+If a job fails for a reason outside the code, such as a network error, choose **Re-run failed jobs** on GitHub. It is safe to repeat. If the code needs a fix, release it as a new version: never move a tag that has been pushed.
