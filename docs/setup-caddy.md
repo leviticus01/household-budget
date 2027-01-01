@@ -27,7 +27,7 @@ If you don't have a domain or a VPN already, [Tailscale](setup-tailscale.md) is 
 On the server:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/leviticus01/household-budget/main/deploy/install.sh
+curl -fsSLO https://github.com/leviticus01/household-budget/releases/latest/download/install.sh
 sudo bash install.sh
 ```
 

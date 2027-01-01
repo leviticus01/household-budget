@@ -35,7 +35,7 @@ You need a computer that stays on, with Ubuntu 22.04 or newer, on an Intel, AMD 
 Read the guide for your choice first, because each has a few steps to do beforehand. Then, on the server:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/leviticus01/household-budget/main/deploy/install.sh
+curl -fsSLO https://github.com/leviticus01/household-budget/releases/latest/download/install.sh
 sudo bash install.sh
 ```
 

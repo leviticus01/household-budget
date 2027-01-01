@@ -14,7 +14,7 @@ The second step puts your server's name on a public list, as with every website'
 On the server:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/leviticus01/household-budget/main/deploy/install.sh
+curl -fsSLO https://github.com/leviticus01/household-budget/releases/latest/download/install.sh
 sudo bash install.sh
 ```
 
