@@ -12,6 +12,14 @@ Before 1.0.0, a minor version may also need something done by hand. It says so h
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
 
+## 2.1.1 (2027-01-02)
+
+The database doesn't change.
+
+### Fixed
+
+- In the app on an iPhone's home screen, **Export CSV** and **Export database** no longer leave you on a screen with no way back. They open the share sheet, where you choose where the file goes, such as **Save to Files**. Other devices download files as before.
+
 ## 2.1.0 (2027-01-02)
 
 The database doesn't change.
