@@ -117,7 +117,7 @@ A card payment is listed for both accounts. If it has left checking but hasn't r
 
 ## Menu
 
-It has three groups: **Finances**, **Settings** and **About**. The version you are running is at the bottom.
+It has four groups: **Budget**, **Manage**, **Settings** and **About**. The version you are running is at the bottom.
 
 - **Accounts** and **Categories**: tap one to rename, edit, archive or delete it. Anything with transactions can only be archived, which hides it but keeps its history. **Restore** brings it back.
 - Once a category has transactions, its type and whether it counts toward totals can't change. Once an account has transactions, its type can only switch between checking and savings.
@@ -132,5 +132,5 @@ It has three groups: **Finances**, **Settings** and **About**. The version you a
   - **Count Reimbursable switch**: while it is hidden, Reimbursable always counts in the surplus.
   - **Added by**: the name on each transaction.
 - **User** is where you change your password.
-- **Display** and **User** affect only you. Everything under **Finances** is shared, except the switch that shows expected transactions.
+- **Display** and **User** affect only you. Everything under **Budget** and **Manage** is shared, except the switch that shows expected transactions.
 - **What's new** lists what each version changed. **User guide** opens this guide on GitHub, which needs the internet.

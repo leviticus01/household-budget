@@ -54,10 +54,8 @@ test('Menu opens from the bottom bar, and every page fits a narrow phone', async
 	await expect(tab).toHaveAttribute('aria-current', 'page');
 	expect(await overflow(page)).toBe(0);
 	for (const [name, items] of [
-		[
-			'Finances',
-			['Categories', 'Accounts', 'Plan Budget Amounts', 'Expected Transactions', 'Audits']
-		],
+		['Budget', ['Audits', 'Expected Transactions']],
+		['Manage', ['Accounts', 'Categories', 'Plan Budget Amounts']],
 		['Settings', ['Display', 'User']],
 		['About', ["What's new", 'User guide']]
 	] as const) {

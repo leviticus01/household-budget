@@ -15,31 +15,34 @@
 		isOutside?: boolean;
 	}
 
-	const FINANCES: Link[] = [
+	// The same groups as SideMenu, without the pages that the bottom bar opens
+	const BUDGET: Link[] = [
 		{
-			name: 'Categories',
-			about: 'Add, rename, archive or delete',
-			href: resolve('/(app)/menu/categories')
+			name: 'Audits',
+			about: 'Check the running total against your real accounts',
+			href: resolve('/(app)/menu/audits')
 		},
+		{
+			name: 'Expected Transactions',
+			about: 'Bills, paychecks and others that repeat',
+			href: resolve('/(app)/menu/expected')
+		}
+	];
+	const MANAGE: Link[] = [
 		{
 			name: 'Accounts',
 			about: 'Add, rename, archive or delete',
 			href: resolve('/(app)/menu/accounts')
 		},
 		{
+			name: 'Categories',
+			about: 'Add, rename, archive or delete',
+			href: resolve('/(app)/menu/categories')
+		},
+		{
 			name: 'Plan Budget Amounts',
 			about: 'What to plan for each year and month',
 			href: resolve('/(app)/menu/budgets')
-		},
-		{
-			name: 'Expected Transactions',
-			about: 'Bills, paychecks and others that repeat',
-			href: resolve('/(app)/menu/expected')
-		},
-		{
-			name: 'Audits',
-			about: 'Check the running total against your real accounts',
-			href: resolve('/(app)/menu/audits')
 		}
 	];
 	const SETTINGS: Link[] = [
@@ -109,7 +112,8 @@
 {/snippet}
 
 <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Menu</h1>
-{@render group('Finances', 'finances', FINANCES)}
+{@render group('Budget', 'budget', BUDGET)}
+{@render group('Manage', 'manage', MANAGE)}
 {@render group('Settings', 'settings', SETTINGS)}
 {@render group('About', 'about', about)}
 <p class="text-center text-sm text-stone-600 dark:text-stone-400">Version {data.version}</p>
