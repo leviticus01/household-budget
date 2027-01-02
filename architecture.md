@@ -253,6 +253,13 @@ Known effect of day-based proration: large bills paid on the 1st, such as rent, 
 
 Transactions are added and edited in a panel on the right, decided by the owner on 2027-01-01. Add opens it over any screen, which stays where it is and shows the new figures after a save. The panel stays open, with what was typed, when the page changes. It asks before dropping changes, and asks there whether a new transaction is an expected one or paid back an expense. Save and add another keeps the date and account. Shift+N opens it too, chosen by the owner on 2027-01-01, except while typing in a field. It can't be switched off or changed, which WCAG 2.1.4 asks of shortcuts made of a letter, so it could go off by accident for someone who uses speech input.
 
+The Menu pages on desktop, decided by the owner on 2027-01-01:
+
+- **Accounts & Categories (`/menu/accounts-categories`)** has both lists side by side, each with its own Add button and messages. The phone's two addresses lead to it in a wide window, but only on the way in, so that a window that grows never loses what was typed.
+- **Expected Transactions** is a table, soonest first and the finished ones last. Adding and editing happen in the side panel, with the same care for unsaved changes as a transaction.
+- **Audits** keeps the list beside the open audit, which starts as the newest. In a new audit, the comparison and the decision stay in view beside the steps.
+- Plan Budget Amounts, Display, User and What's new are the phone's pages.
+
 A cookie, `wide`, says whether the browser's window last had the desktop layout, so that the server can build the right one. A browser's first visit may show the phone layout for a moment.
 
 On phones, navigation is a bar of tabs along the bottom with a prominent Add button. Each tab appears when its screen is built. A tab reopens where it was left, and a double tap goes to its start, such as the current month. The browser remembers this until the app is closed or the person signs out.

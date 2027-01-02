@@ -9,12 +9,13 @@
 	import AccountOptions from './AccountOptions.svelte';
 	import CategoryOptions from './CategoryOptions.svelte';
 	import Field from './Field.svelte';
-	import { FormSave } from './form-save.svelte.ts';
+	import { FormSave, type InPlace } from './form-save.svelte.ts';
 	import { alertClass, inputClass, primaryButtonClass, secondaryButtonClass } from './styles.ts';
 
 	interface Props {
 		action: string;
-		cancelHref: string;
+		/** Where Cancel goes, on a page. */
+		cancelHref?: string;
 		/** The one being edited, or undefined when adding one. */
 		expectedId?: number;
 		initial: ExpectedFormValues;
@@ -22,9 +23,25 @@
 		/** Only the ones in use. */
 		accounts: (Account & { name: string; active: boolean })[];
 		categories: Category[];
+		/** In the desktop's side panel: what to do with the result, and when it is cancelled. */
+		inPlace?: InPlace;
+		oncancel?: () => void;
+		/** Whether anything differs from how the form started. */
+		isDirty?: boolean;
 	}
 
-	let { action, cancelHref, expectedId, initial, errors, accounts, categories }: Props = $props();
+	let {
+		action,
+		cancelHref = '',
+		expectedId,
+		initial,
+		errors,
+		accounts,
+		categories,
+		inPlace,
+		oncancel,
+		isDirty = $bindable(false)
+	}: Props = $props();
 
 	// The form keeps its own copy of the values, so a failed save or a refresh never undoes typing
 	const start = untrack(() => initial);
@@ -56,8 +73,25 @@
 	});
 
 	const save = new FormSave(
-		'This may not have been saved. Check your connection, then reload the page.'
+		untrack(() => inPlace)
+			? 'This may not have been saved. Check your connection, then look for it in the list.'
+			: 'This may not have been saved. Check your connection, then reload the page.',
+		undefined,
+		untrack(() => inPlace)
 	);
+
+	$effect(() => {
+		isDirty =
+			amount !== start.amount ||
+			description !== start.description ||
+			nextDate !== start.nextDate ||
+			otherDay !== start.otherDay ||
+			endDate !== start.endDate ||
+			(categoryId ?? start.categoryId) !== start.categoryId ||
+			(accountId ?? start.accountId) !== start.accountId ||
+			(toAccountId ?? start.toAccountId) !== start.toAccountId ||
+			(frequency ?? start.frequency) !== start.frequency;
+	});
 </script>
 
 <form
@@ -219,11 +253,22 @@
 		</p>
 	{/if}
 
-	<div class="flex gap-3">
+	<div
+		class={[
+			'flex gap-3',
+			// In view however short the window is
+			inPlace &&
+				'sticky bottom-0 z-6 -mx-4 border-t border-stone-200 bg-white px-4 py-3 dark:border-stone-800 dark:bg-stone-900'
+		]}
+	>
 		<button disabled={save.submitting} class="{primaryButtonClass} flex-1">
 			{save.submitting ? 'Saving…' : 'Save'}
 		</button>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the page resolves it -->
-		<a href={cancelHref} data-sveltekit-reset="false" class={secondaryButtonClass}>Cancel</a>
+		{#if inPlace}
+			<button type="button" onclick={oncancel} class="{secondaryButtonClass} flex-1">Cancel</button>
+		{:else}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the page resolves it -->
+			<a href={cancelHref} data-sveltekit-reset="false" class={secondaryButtonClass}>Cancel</a>
+		{/if}
 	</div>
 </form>

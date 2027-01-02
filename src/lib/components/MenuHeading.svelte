@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import type { Snippet } from 'svelte';
 
-	let { title }: { title: string } = $props();
+	interface Props {
+		title: string;
+		/** Beside the title on desktop, such as a button. */
+		children?: Snippet;
+	}
+
+	let { title, children }: Props = $props();
 </script>
 
 <!-- From 1024 px the menu is always beside the page, so there is nothing to go back to -->
@@ -24,5 +31,8 @@
 		</svg>
 		Menu
 	</a>
-	<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+		<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+		{@render children?.()}
+	</div>
 </div>

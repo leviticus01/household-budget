@@ -67,6 +67,8 @@ Version 1 is finished; [CHANGELOG.md](CHANGELOG.md) lists what each release chan
 - Most of the desktop layout is CSS. Where a page is built differently, ask `useWideWindow`; the server's first guess comes from the `wide` cookie. Without scripts, pages are the phone's.
 - Filters in an address are defined once, in `src/lib/transaction-search.ts`, for the phone's Search, the desktop table, the links and the CSV. Several values are joined with commas. One that only the desktop sets goes in `DESKTOP_ONLY` in `TransactionFilters.svelte`, or the phone would drop it without saying so.
 - `SidePanel` belongs to the layout, so its forms may post to another page than the one shown. They pass `inPlace`, which keeps the result away from that page's `form`. Anything that could replace its form must go through `SidePanel`, which asks before dropping changes.
+- The panel holds a transaction's form or an expected one's (`PanelForm`). `savedId` is only for transactions: their ids and the expected ones' overlap.
+- `/menu/accounts-categories` runs the same actions as the phone's two pages, from `account-actions.ts` and `category-actions.ts`, named `account-…` and `category-…`. Their results say which `list` they are about.
 - Keys that open a dialog need `preventDefault`. Otherwise the same press of Escape closes it again.
 - `/` only redirects to the person's home screen. Link to the month page as `/month`.
 - `/overview` is Month and Year for a wide window, and `counterpart` in `src/lib/wide.ts` says which address replaces which. A change to what Month or Year shows usually belongs in Overview too. What can be saved on both is in `src/lib/server/month-actions.ts`.

@@ -2,10 +2,15 @@
 	import type { Attachment } from 'svelte/attachments';
 	import type { TransactionFormValues } from '#lib/transaction-form.ts';
 	import ConfirmAction from './ConfirmAction.svelte';
+	import ExpectedPanelForm from './ExpectedPanelForm.svelte';
 	import type { InPlace } from './form-save.svelte.ts';
 	import MatchOffer from './MatchOffer.svelte';
 	import RepaidOffer from './RepaidOffer.svelte';
-	import { useSidePanel, type PanelForm, type PanelQuestion } from './side-panel.svelte.ts';
+	import {
+		useSidePanel,
+		type PanelQuestion,
+		type TransactionPanelForm
+	} from './side-panel.svelte.ts';
 	import { alertClass, cardClass, secondaryButtonClass } from './styles.ts';
 	import TransactionForm from './TransactionForm.svelte';
 	import { useWideWindow } from './wide-window.svelte.ts';
@@ -24,27 +29,26 @@
 		problem = '';
 	});
 
-	const title = $derived(
-		panel.form
-			? panel.form.kind === 'add'
-				? 'Add transaction'
-				: 'Edit transaction'
-			: 'One more question'
-	);
+	const title = $derived.by(() => {
+		const { form } = panel;
+		if (!form) return 'One more question';
+		if (form.kind !== 'expected') return `${form.kind === 'add' ? 'Add' : 'Edit'} transaction`;
+		return `${form.id === null ? 'Add' : 'Edit'} expected transaction`;
+	});
 
 	function refused(data: Record<string, unknown>) {
 		errors = data.errors as Errors;
 		problem = (data.problem as string | undefined) ?? '';
 	}
 
-	const handle = (form: PanelForm): InPlace => ({
+	const handle = (form: TransactionPanelForm): InPlace => ({
 		refused,
 		async saved(data, submitter) {
 			if (form.kind === 'edit') return panel.saved(String(data.message), form.id);
 			const { added, next, suggestions } = data as {
 				added: { id: number; message: string } & PanelQuestion;
 				next: TransactionFormValues;
-				suggestions: PanelForm['suggestions'];
+				suggestions: TransactionPanelForm['suggestions'];
 			};
 			const asks = added.match !== null || added.repaid.length > 0;
 			await panel.saved(added.message, added.id, {
@@ -122,6 +126,18 @@
 						inPlace={removal}
 					/>
 				</div>
+			{:else if panel.form?.kind === 'expected' && panel.form.id !== null}
+				<div class="ml-auto">
+					<ConfirmAction
+						action="/menu/expected?/delete"
+						id={panel.form.id}
+						verb="Delete"
+						question="Delete {panel.form.initial.description}?"
+						explanation="It will no longer be expected. Transactions already entered stay."
+						isDestructive
+						inPlace={removal}
+					/>
+				</div>
 			{/if}
 			<button
 				type="button"
@@ -159,37 +175,41 @@
 			{#key panel.formKey}
 				{const form = panel.form}
 				<div {@attach focusFirst}>
-					<TransactionForm
-						action={form.kind === 'add' ? form.action : '/transactions?/update'}
-						transactionId={form.kind === 'edit' ? form.id : undefined}
-						initial={form.initial}
-						{errors}
-						accounts={form.accounts}
-						categories={form.categories}
-						suggestions={form.suggestions}
-						inPlace={handle(form)}
-						bind:isDirty={panel.isDirty}
-					>
-						{#snippet buttons()}
-							{#if form.kind === 'add'}
-								<button
-									name="then"
-									value="another"
-									class="{secondaryButtonClass} px-3! whitespace-nowrap"
-								>
-									Save and add another
-								</button>
-							{:else}
-								<button
-									type="button"
-									onclick={() => panel.close()}
-									class="{secondaryButtonClass} flex-1"
-								>
-									Cancel
-								</button>
-							{/if}
-						{/snippet}
-					</TransactionForm>
+					{#if form.kind === 'expected'}
+						<ExpectedPanelForm {form} {errors} {refused} />
+					{:else}
+						<TransactionForm
+							action={form.kind === 'add' ? form.action : '/transactions?/update'}
+							transactionId={form.kind === 'edit' ? form.id : undefined}
+							initial={form.initial}
+							{errors}
+							accounts={form.accounts}
+							categories={form.categories}
+							suggestions={form.suggestions}
+							inPlace={handle(form)}
+							bind:isDirty={panel.isDirty}
+						>
+							{#snippet buttons()}
+								{#if form.kind === 'add'}
+									<button
+										name="then"
+										value="another"
+										class="{secondaryButtonClass} px-3! whitespace-nowrap"
+									>
+										Save and add another
+									</button>
+								{:else}
+									<button
+										type="button"
+										onclick={() => panel.close()}
+										class="{secondaryButtonClass} flex-1"
+									>
+										Cancel
+									</button>
+								{/if}
+							{/snippet}
+						</TransactionForm>
+					{/if}
 				</div>
 			{/key}
 		{/if}

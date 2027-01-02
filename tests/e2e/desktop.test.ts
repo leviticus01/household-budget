@@ -331,6 +331,7 @@ test('the panel asks which expense a repayment paid back', async ({ page }) => {
 test('expected transactions are changed and matched in the panel', async ({ page }) => {
 	await signIn(page, max);
 	await page.goto('/menu/expected?add=1');
+	await expect(panel(page)).toBeVisible();
 	await fillIn(page, {
 		amount: '43',
 		description: 'Expected desk plant',
@@ -338,8 +339,8 @@ test('expected transactions are changed and matched in the panel', async ({ page
 		account: 'Maple'
 	});
 	await field(page, 'Next date').fill(todayIn(TIME_ZONE));
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByRole('listitem').filter({ hasText: 'Expected desk plant' })).toBeVisible();
+	await press(page, 'Save');
+	await expect(tableRow(page, 'Expected desk plant')).toBeVisible();
 	await page.waitForLoadState('networkidle');
 	const saved = page.waitForResponse((r) => r.request().method() === 'POST');
 	await page.getByRole('switch', { name: 'Show expected transactions' }).check();
@@ -526,6 +527,7 @@ test('categories are rearranged in Overview, and nothing else is', async ({ page
 	const list = page.getByRole('region', { name: 'Expenses', exact: true });
 	const names = async () =>
 		(await list.getByRole('listitem').allInnerTexts()).map((text) => text.trim());
+	await expect(list).toBeVisible();
 	const before = await names();
 	const saved = page.waitForResponse((r) => r.request().method() === 'POST');
 	await list.getByRole('button', { name: `Move ${before[1]}`, exact: true }).press('ArrowUp');
@@ -564,6 +566,146 @@ test('Shift+N adds, but not while typing', async ({ page }) => {
 	await expect(field(page, 'Description')).toHaveValue('Kept');
 });
 
+test('accounts and categories are changed side by side', async ({ page }) => {
+	await signIn(page, max);
+	// The first visit has no cookie until scripts start
+	await page.waitForLoadState('networkidle');
+	// The phone's addresses lead there, with the same one open
+	await page.goto('/menu/categories?add=1');
+	await expect(page).toHaveURL('/menu/accounts-categories?add=category');
+	await page.goto('/menu/accounts?edit=1');
+	await expect(page).toHaveURL('/menu/accounts-categories?account=1');
+	await menu(page).getByRole('link', { name: 'Accounts & Categories' }).click();
+	await expect(page).toHaveURL('/menu/accounts-categories');
+
+	const accounts = page.getByRole('region', { name: 'Accounts', exact: true });
+	const categories = page.getByRole('region', { name: 'Categories', exact: true });
+	const [left, right] = [(await accounts.boundingBox())!, (await categories.boundingBox())!];
+	expect(left.x + left.width).toBeLessThan(right.x);
+	expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+
+	// A refusal stays in its own list. Nothing new is saved: other tests check whole lists.
+	await categories.getByRole('link', { name: 'Add a category' }).click();
+	await categories.getByLabel('Name').fill('Food/Drink');
+	await categories.getByRole('combobox').selectOption('expense');
+	await categories.getByRole('button', { name: 'Save' }).click();
+	await expect(categories.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+	await expect(categories.getByLabel('Name')).toHaveValue('Food/Drink');
+	await expect(accounts.getByRole('textbox')).toHaveCount(0);
+
+	// So does a save
+	await accounts.getByRole('link', { name: 'Maple' }).click();
+	await expect(categories.getByRole('textbox')).toHaveCount(0);
+	await accounts.getByRole('button', { name: 'Save' }).click();
+	await expect(accounts.getByRole('status')).toHaveText('Saved Maple.');
+	await expect(categories.getByRole('status')).toHaveCount(0);
+	await expect(page).toHaveURL('/menu/accounts-categories');
+});
+
+test('a link to an expected form opens the panel on a first visit too', async ({ page }) => {
+	await signIn(page, max);
+	// As before any visit, when nothing has told the server that the window is wide
+	await page.waitForLoadState('networkidle');
+	await page.context().clearCookies({ name: 'wide' });
+	await page.goto('/menu/expected?add=1');
+	await expect(panel(page).getByRole('heading')).toHaveText('Add expected transaction');
+	await expect(page.getByRole('textbox', { name: 'Description' })).toHaveCount(1);
+});
+
+test('expected transactions are a table, edited in the panel', async ({ page }) => {
+	await signIn(page, max);
+	await page.goto('/menu/expected');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('link', { name: 'Add an expected transaction' }).click();
+	await expect(field(page, 'Description')).toBeFocused();
+	await fillIn(page, {
+		amount: '21',
+		description: 'Desk magazine',
+		category: 'Health',
+		account: 'Maple'
+	});
+	// Long enough ago to be refused
+	await field(page, 'Next date').fill('2020-01-01');
+	await press(page, 'Save');
+	await expect(field(page, 'Next date')).toHaveAttribute('aria-invalid', 'true');
+	await expect(field(page, 'Description')).toHaveValue('Desk magazine');
+	await field(page, 'Next date').fill('2033-05-05');
+	await press(page, 'Save');
+	await expect(panel(page)).toBeHidden();
+	await expect(page.getByRole('status')).toHaveText('Added “Desk magazine”.');
+	const row = tableRow(page, 'Desk magazine');
+	await expect(row).toContainText('$21');
+	await expect(row).toContainText('May 5, 2033');
+
+	// What was typed survives another page, and isn't dropped for another form without asking
+	await row.getByRole('cell').first().click();
+	await field(page, 'Amount').fill('22');
+	await menu(page).getByRole('link', { name: 'Display' }).click();
+	await expect(page).toHaveURL('/menu/display');
+	await page.getByRole('link', { name: 'Add transaction' }).click();
+	await page.getByRole('button', { name: 'Keep editing' }).click();
+	await expect(field(page, 'Amount')).toHaveValue('22');
+	await press(page, 'Save');
+	await expect(panel(page)).toBeHidden();
+	await expect(page).toHaveURL('/menu/display');
+	await page.goto('/menu/expected');
+	await expect(row).toContainText('$22');
+
+	await page.waitForLoadState('networkidle');
+	await row.getByRole('link', { name: 'Desk magazine' }).click();
+	await press(page, 'Delete');
+	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+	await expect(row).toHaveCount(0);
+	await expect(panel(page)).toBeHidden();
+});
+
+test('an audit’s comparison stays beside its steps, and the list beside the open one', async ({
+	page
+}) => {
+	await signIn(page, max);
+	for (const balance of ['1234', '5678']) {
+		await page.goto('/menu/audits/new');
+		await page.waitForLoadState('networkidle');
+		const comparison = page.getByRole('region', { name: 'Comparison' });
+		const first = page.getByRole('region', { name: 'Checking', exact: true });
+		expect((await first.boundingBox())!.x).toBeLessThan((await comparison.boundingBox())!.x);
+		for (const input of await page.locator('input[name^="balance-"]').all()) {
+			await input.fill(balance);
+		}
+		await page.mouse.move(500, 500);
+		await page.mouse.wheel(0, 3000);
+		await expect(comparison.getByRole('button', { name: 'Save audit' })).toBeInViewport();
+		await checkOpenPage(page, 'New audit');
+		const decline = comparison.getByRole('radio', { name: /^Decline/ });
+		if (await decline.isVisible()) await decline.check();
+		await comparison.getByRole('button', { name: 'Save audit' }).click();
+		await expect(page).toHaveURL(/\/menu\/audits\?open=\d+$/);
+		// Nothing is left unfinished
+		await page.waitForLoadState('networkidle');
+		await expect(page.getByRole('link', { name: 'Start an audit' })).toBeVisible();
+	}
+	const list = page.getByRole('navigation', { name: 'Saved audits' });
+	await expect(list.getByRole('link')).toHaveCount(2);
+	// The newest is open, here and when none is asked for
+	await page.goto('/menu/audits');
+	await expect(list.getByRole('link').first()).toHaveAttribute('aria-current', 'true');
+	const opened = page.getByRole('region', { name: /\d{4}$/ });
+	await expect(opened).toContainText('$5,678');
+	await page.waitForLoadState('networkidle');
+	await list.getByRole('link').last().click();
+	await expect(list.getByRole('link').last()).toHaveAttribute('aria-current', 'true');
+	await expect(opened).toContainText('$1,234');
+	await expect(opened).not.toContainText('$5,678');
+	await checkOpenPage(page, 'Audits');
+
+	for (const count of [1, 0]) {
+		await page.getByRole('button', { name: 'Delete' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+		await expect(list.getByRole('link')).toHaveCount(count);
+	}
+	await expect(page.getByRole('link', { name: 'Start an audit' })).toBeVisible();
+});
+
 const SCREENS = [
 	'/overview',
 	'/overview?month=2034-05',
@@ -575,8 +717,10 @@ const SCREENS = [
 	'/transactions?view=search&min=x&category=1,2&flags=pending',
 	'/transactions?view=todo',
 	'/menu',
-	'/menu/accounts?add=1',
-	'/menu/categories?edit=1',
+	'/menu/accounts-categories?account=1',
+	'/menu/accounts-categories?category=1',
+	'/menu/accounts-categories?add=account',
+	'/menu/accounts-categories?add=category',
 	'/menu/budgets?year=2027',
 	'/menu/audits',
 	'/menu/audits/new',

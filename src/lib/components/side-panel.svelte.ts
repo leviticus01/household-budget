@@ -1,6 +1,7 @@
 import { goto, preloadData, refreshAll } from '$app/navigation';
 import { createContext, tick } from 'svelte';
 import type { Account, Category } from '#lib/domain/types.ts';
+import type { ExpectedFormValues } from '#lib/settings-forms.ts';
 import type { TransactionFormValues } from '#lib/transaction-form.ts';
 
 /** Whether a click on a link should act here, rather than open a new tab or window. */
@@ -22,12 +23,25 @@ export function isAddShortcut(event: KeyboardEvent): boolean {
 interface Choices {
 	accounts: (Account & { name: string; active: boolean })[];
 	categories: Category[];
-	suggestions: { description: string; categoryId: number }[];
 }
 
-export type PanelForm = Choices & { initial: TransactionFormValues } & (
-		{ kind: 'add'; action: string } | { kind: 'edit'; id: number; about: string }
-	);
+/** A transaction's form. */
+export type TransactionPanelForm = Choices & {
+	suggestions: { description: string; categoryId: number }[];
+	initial: TransactionFormValues;
+} & ({ kind: 'add'; action: string } | { kind: 'edit'; id: number; about: string });
+
+/** An expected transaction's form. */
+export type ExpectedPanelForm = Choices & {
+	kind: 'expected';
+	/** Null when adding one. */
+	id: number | null;
+	initial: ExpectedFormValues;
+	/** Dates that can be put back. */
+	discarded: string[];
+};
+
+export type PanelForm = TransactionPanelForm | ExpectedPanelForm;
 
 /** What to ask about a transaction just added. */
 export interface PanelQuestion {
@@ -47,7 +61,8 @@ const ADD = '/transactions/new';
 const MESSAGE_MS = 8000;
 
 /**
- * The panel on the right of the desktop layout, where transactions are added and edited. It belongs
+ * The panel on the right of the desktop layout, where transactions and expected ones are added and
+ * edited. It belongs
  * to the layout rather than a page, so it stays open, with what was typed, while pages change.
  */
 export class SidePanel {
@@ -93,9 +108,9 @@ export class SidePanel {
 		this.formKey++;
 	}
 
-	edit(form: Extract<PanelForm, { kind: 'edit' }>) {
+	edit(form: Exclude<PanelForm, { kind: 'add' }>) {
 		// Choosing the same one again must not undo what was typed
-		if (this.form?.kind === 'edit' && this.form.id === form.id) return;
+		if (this.form?.kind === form.kind && this.form.id === form.id) return;
 		this.#unlessDirty(() => this.show(form));
 	}
 
@@ -113,7 +128,7 @@ export class SidePanel {
 			await goto(href);
 			return;
 		}
-		const data = result.data as unknown as Choices & { initial: TransactionFormValues };
+		const data = result.data as unknown as TransactionPanelForm;
 		const { initial, accounts, categories, suggestions } = data;
 		this.#unlessDirty(() =>
 			this.show({ kind: 'add', action: href, initial, accounts, categories, suggestions })

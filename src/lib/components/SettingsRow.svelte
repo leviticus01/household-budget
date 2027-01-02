@@ -13,13 +13,25 @@
 		/** Opens the row, or closes it when it is open. */
 		href: string;
 		isOpen: boolean;
+		/** Lower, with its details on the same line while they fit. */
+		isCompact?: boolean;
 		/** What the last save or removal here did. */
 		notice?: { message?: string; problem?: string } | null;
 		/** Shown while the row is open. */
 		children: Snippet;
 	}
 
-	let { id, name, value, details = [], href, isOpen, notice, children }: Props = $props();
+	let {
+		id,
+		name,
+		value,
+		details = [],
+		href,
+		isOpen,
+		isCompact = false,
+		notice,
+		children
+	}: Props = $props();
 </script>
 
 <li {id}>
@@ -28,7 +40,12 @@
 		{href}
 		data-sveltekit-reset="false"
 		aria-expanded={isOpen}
-		class="block min-h-11 px-4 py-3 hover:bg-stone-100 dark:hover:bg-stone-800"
+		class={[
+			'hover:bg-stone-100 dark:hover:bg-stone-800',
+			isCompact
+				? 'flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-1.5 text-sm'
+				: 'block min-h-11 px-4 py-3'
+		]}
 	>
 		<span class="flex flex-wrap items-baseline justify-between gap-x-3">
 			<span class="min-w-0 font-medium wrap-anywhere">{name}</span>

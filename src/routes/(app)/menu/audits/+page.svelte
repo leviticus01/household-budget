@@ -8,7 +8,8 @@
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
 	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
-	import { primaryButtonClass } from '#lib/components/styles.ts';
+	import { useWideWindow } from '#lib/components/wide-window.svelte.ts';
+	import { cardClass, primaryButtonClass } from '#lib/components/styles.ts';
 	import { formatCents } from '#lib/domain/money.ts';
 	import { pageTitle } from '#lib/page-title.ts';
 	import type { PageProps } from './$types';
@@ -20,6 +21,10 @@
 	onMount(() => {
 		hasDraft = readDraft() !== null;
 	});
+
+	// On desktop the list stays beside the open one, which starts as the newest
+	const wide = useWideWindow();
+	const shown = $derived(data.audits.find((a) => a.id === data.openId) ?? data.audits.at(0));
 
 	type Audit = PageProps['data']['audits'][number];
 
@@ -64,22 +69,82 @@
 	</div>
 {/snippet}
 
-<MenuHeading title="Audits" />
+{#snippet details(audit: Audit)}
+	{const decision = $derived(decisionText(audit))}
+	<AuditSummary figures={audit.figures} monthName={audit.monthName} />
+	{#if decision}<p>{decision}</p>{/if}
+	{@render items('Balances', audit.balances)}
+	{#if audit.pending.length > 0}{@render items('Pending', audit.pending)}{/if}
+	<div class="flex justify-end">
+		<ConfirmAction
+			action="?/delete"
+			id={audit.id}
+			verb="Delete"
+			question="Delete this audit?"
+			explanation="The one from {audit.day}. This can't be undone. The starting balance stays as it is now."
+			isDestructive
+		/>
+	</div>
+{/snippet}
+
+{#snippet start()}
+	<a href={resolve('/(app)/menu/audits/new')} class={primaryButtonClass}>
+		{hasDraft ? 'Continue your audit' : 'Start an audit'}
+	</a>
+{/snippet}
+
+<MenuHeading title="Audits">
+	{#if wide.isWide}{@render start()}{/if}
+</MenuHeading>
 <Notice result={form} />
 
 <p class="text-stone-600 dark:text-stone-400">
 	An audit compares this month's running total with the real balances of your checking accounts and
 	credit cards.
 </p>
-<a href={resolve('/(app)/menu/audits/new')} class={primaryButtonClass}>
-	{hasDraft ? 'Continue your audit' : 'Start an audit'}
-</a>
+{#if !wide.isWide}{@render start()}{/if}
 
-{#if data.audits.length > 0}
+{#if wide.isWide && shown}
+	<div class="@container">
+		<div class="grid items-start gap-4 @min-[40rem]:grid-cols-[16rem_minmax(0,1fr)]">
+			<nav aria-label="Saved audits" class="{cardClass} overflow-hidden">
+				<ul class="divide-y divide-stone-200 text-sm dark:divide-stone-800">
+					{#each data.audits as audit (audit.id)}
+						<li>
+							<a
+								href={resolve(`/(app)/menu/audits?open=${audit.id}`)}
+								data-sveltekit-reset="false"
+								aria-current={audit.id === shown.id ? 'true' : undefined}
+								class="block px-4 py-2 -outline-offset-2 hover:bg-stone-100 aria-[current]:bg-emerald-50 dark:hover:bg-stone-800 dark:aria-[current]:bg-emerald-950"
+							>
+								<span class="block font-medium">{audit.day}</span>
+								<span class="flex flex-wrap justify-between gap-x-3">
+									<span class="text-stone-600 dark:text-stone-400">By {audit.createdBy}</span>
+									<span class="tabular-nums">{resultText(audit)}</span>
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
+			{#key shown.id}
+				<section
+					aria-labelledby="shown"
+					class="{cardClass} flex max-w-2xl min-w-0 flex-col gap-4 p-4"
+				>
+					<div>
+						<h2 id="shown" class="text-lg font-medium">{shown.day}</h2>
+						<p class="text-sm text-stone-600 dark:text-stone-400">By {shown.createdBy}</p>
+					</div>
+					{@render details(shown)}
+				</section>
+			{/key}
+		</div>
+	</div>
+{:else if data.audits.length > 0}
 	<SettingsGroup title="Saved audits">
 		{#each data.audits as audit (audit.id)}
 			{const isOpen = $derived(audit.id === data.openId)}
-			{const decision = $derived(decisionText(audit))}
 			<SettingsRow
 				id="audit-{audit.id}"
 				name={audit.day}
@@ -90,20 +155,7 @@
 				href={isOpen ? PAGE : `${PAGE}?open=${audit.id}`}
 				{isOpen}
 			>
-				<AuditSummary figures={audit.figures} monthName={audit.monthName} />
-				{#if decision}<p>{decision}</p>{/if}
-				{@render items('Balances', audit.balances)}
-				{#if audit.pending.length > 0}{@render items('Pending', audit.pending)}{/if}
-				<div class="flex justify-end">
-					<ConfirmAction
-						action="?/delete"
-						id={audit.id}
-						verb="Delete"
-						question="Delete this audit?"
-						explanation="The one from {audit.day}. This can't be undone. The starting balance stays as it is now."
-						isDestructive
-					/>
-				</div>
+				{@render details(audit)}
 			</SettingsRow>
 		{/each}
 	</SettingsGroup>

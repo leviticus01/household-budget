@@ -30,8 +30,7 @@
 			title: 'Manage',
 			id: 'menu-manage',
 			items: [
-				{ name: 'Accounts', path: resolve('/(app)/menu/accounts') },
-				{ name: 'Categories', path: resolve('/(app)/menu/categories') },
+				{ name: 'Accounts & Categories', path: resolve('/(app)/menu/accounts-categories') },
 				{ name: 'Plan Budget Amounts', path: resolve('/(app)/menu/budgets') }
 			]
 		},

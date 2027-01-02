@@ -28,10 +28,16 @@
 	const panel = new SidePanel();
 	provideSidePanel(panel);
 
-	/** Tables use the whole window. Other pages are easier to read when they are narrower. */
-	const isFullWidth = $derived(
-		page.route.id === '/(app)/transactions' || page.route.id === '/(app)/overview'
-	);
+	/** Tables and lists side by side use the whole window. Other pages are easier to read when they are narrower. */
+	const FULL_WIDTH = [
+		'/(app)/transactions',
+		'/(app)/overview',
+		'/(app)/menu/accounts-categories',
+		'/(app)/menu/expected',
+		'/(app)/menu/audits',
+		'/(app)/menu/audits/new'
+	];
+	const isFullWidth = $derived(FULL_WIDTH.includes(page.route.id ?? ''));
 
 	// The server does this too, once the cookie is there. This is for a browser's first visit, and for
 	// a window whose width changes.
