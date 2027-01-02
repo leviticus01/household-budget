@@ -221,6 +221,31 @@ test('the table edits and deletes in the panel', async ({ page }) => {
 	await expect(tableRow(page, 'Panel two')).toHaveCount(0);
 	await expect(page.getByRole('status')).toContainText('Transaction deleted.');
 	await expect(panel(page)).toBeHidden();
+
+	// From another page too, and the page shows the change
+	const undo = page.getByRole('button', { name: 'Undo' });
+	await undo.click();
+	await expect(tableRow(page, 'Panel two')).toContainText('−$20');
+	await openAdd(page);
+	await fillIn(page, {
+		amount: '30',
+		date: '2034-04-05',
+		description: 'Panel three',
+		category: 'Food/Drink',
+		account: 'Maple'
+	});
+	await press(page, 'Save and add another');
+	await expect(tableRow(page, 'Panel three')).toBeVisible();
+	await expect(panel(page)).toBeVisible();
+	// Beside the panel, not over it
+	const [notice, side] = [await undo.boundingBox(), await panel(page).boundingBox()];
+	expect(notice!.x + notice!.width).toBeLessThan(side!.x);
+	await menu(page).getByRole('link', { name: 'Display' }).click();
+	await undo.click();
+	await expect(page.getByRole('status').filter({ hasText: 'removed again' })).toBeVisible();
+	await expect(panel(page)).toBeVisible();
+	await page.goto('/transactions?month=2034-04');
+	await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
 });
 
 test('each column sorts and filters, and filters combine', async ({ page }) => {

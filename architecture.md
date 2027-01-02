@@ -103,7 +103,10 @@ A category's kind decides how it behaves, never its name, so names can be edited
 - **Refunds** are negative expenses in the original category. The form has a "Money back" switch, so nobody types a minus sign. **[DEFAULT]**
 - **Reimbursable** is an expense category that doesn't count toward totals. It can count in the surplus; see section 5. Record the repayment as money back in it, in the account that received the money, and tick the original as `reimbursed`. The tick is only a reminder and changes no amount. Adding a repayment offers to tick an expense it may have paid back: one in the same category, for exactly the same amount, on any date, and not ticked yet. All that match are listed, oldest first. It never ticks one by itself, and editing a repayment doesn't ask. Decided by the owner on 2027-01-01. A repayment never counts as income.
 - **Pending** is a tick any transaction can have. It is only a reminder and changes no amount or total.
-- **Editing:** either user can edit or delete any transaction. `created_by` keeps who entered it. A deleted transaction's id is never used again, so a form left open on it can't save over a later one.
+- **Editing:** either user can edit or delete any transaction. `created_by` keeps who entered it. A deleted transaction's id is never given to another one, so a form left open on it can't save over a later one.
+- **Undo:** decided by the owner on 2027-01-02. A banner says what was just done and offers to undo it, for adding, editing and deleting a transaction, entering, marking or discarding an expected one, and the ticks in To-Do. Nothing else has it. The banner stays about 10 seconds, longer while it is pointed at or has the keyboard, and while pages change. A new action replaces it.
+  - Undoing puts back everything as it was, under the same id, or changes nothing. It is refused if that transaction or expected date has been changed since, by anyone, or if its category or account no longer fits.
+  - Only the person who did something can undo it, once. The server keeps what that needs in memory for 15 minutes, so a restart forgets it. **[DEFAULT]**
 - **Account balances** aren't tracked for any account. The accounts panel shows only money in and out. The owner removed them on 2026-12-23, for now.
 - **Negative starting balance:** nobody types a minus sign. A switch marks it as below zero.
 

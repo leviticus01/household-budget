@@ -1,5 +1,6 @@
 import { goto, preloadData, refreshAll } from '$app/navigation';
 import { createContext, tick } from 'svelte';
+import type { Banner, Done } from './banner.svelte.ts';
 import type { Account, Category } from '#lib/domain/types.ts';
 import type { ExpectedFormValues } from '#lib/settings-forms.ts';
 import type { TransactionFormValues } from '#lib/transaction-form.ts';
@@ -57,8 +58,6 @@ export interface PanelQuestion {
 }
 
 const ADD = '/transactions/new';
-/** How long a message about what was saved stays. */
-const MESSAGE_MS = 8000;
 
 /**
  * The panel on the right of the desktop layout, where transactions and expected ones are added and
@@ -74,12 +73,15 @@ export class SidePanel {
 	isDirty = $state(false);
 	/** What to do once the person agrees to drop their changes. */
 	afterDropping = $state.raw<(() => void) | null>(null);
-	message = $state('');
 	/** The transaction saved last, to mark it in the list. */
 	savedId = $state<number | null>(null);
 
 	#opener: HTMLElement | null = null;
-	#timer: ReturnType<typeof setTimeout> | undefined;
+	#banner: Banner;
+
+	constructor(banner: Banner) {
+		this.#banner = banner;
+	}
 
 	get isOpen() {
 		return this.form !== null || this.question !== null;
@@ -150,13 +152,13 @@ export class SidePanel {
 
 	/** After a save: says so, shows what comes next or closes, and refreshes the page's figures. */
 	async saved(
-		message: string,
+		done: Done,
 		id: number | null,
 		next: { form?: PanelForm | null; question?: PanelQuestion | null } = {}
 	) {
 		this.isDirty = false;
 		this.savedId = id;
-		this.say(message);
+		this.#banner.show(done);
 		const { form = null, question = null } = next;
 		if (form) this.show(form);
 		else this.form = null;
@@ -165,17 +167,20 @@ export class SidePanel {
 		await refreshAll();
 	}
 
-	async answered(message: string) {
+	async answered(done: Done) {
 		this.question = null;
-		this.say(message);
+		this.#banner.show(done);
 		if (!this.form) await this.#close();
 		await refreshAll();
 	}
 
-	say(message: string) {
-		clearTimeout(this.#timer);
-		this.message = message;
-		this.#timer = setTimeout(() => (this.message = ''), MESSAGE_MS);
+	/** After undoing something about a transaction: nothing open may go on about how it was. */
+	async undone(id: number | null) {
+		const { form, question } = this;
+		if (form?.kind === 'edit' && form.id === id && !this.isDirty) this.form = null;
+		if (question) this.question = null;
+		this.savedId = id;
+		if ((form || question) && !this.isOpen) await this.#close();
 	}
 }
 

@@ -8,6 +8,9 @@ import { listCategoriesFor } from '#lib/server/services/categories.ts';
 import { enterExpected, findOpen } from '#lib/server/services/expected.ts';
 import { getPreferences } from '#lib/server/services/preferences.ts';
 import { createTransaction, suggestDescriptions } from '#lib/server/services/transactions.ts';
+import { snapshotOf } from '#lib/server/services/undo.ts';
+import { rememberJustDone } from '#lib/server/just-done.ts';
+import { undoLog } from '#lib/server/undo-log.ts';
 import { placeOfAdded } from '#lib/server/transaction-filters.ts';
 import { askAbout } from '#lib/server/after-adding.ts';
 import { readId, textField } from '#lib/server/form-data.ts';
@@ -66,20 +69,22 @@ export const actions = {
 			result.id,
 			getPreferences(db, locals.user.id).showExpected
 		);
+		const added = undoLog.add(
+			locals.user.id,
+			`Added “${input.description.trim()}” on ${formatDay(input.date)}.`,
+			{ kind: 'transaction', before: null, after: snapshotOf(db, result.id) },
+			new Date()
+		);
 		// The desktop's side panel stays where it is, so it asks there and can start another
 		if (textField(form, 'inPanel')) {
 			const isOwn = account && account.type !== 'external';
 			return {
-				added: {
-					id: result.id,
-					message: `Added “${input.description.trim()}” on ${formatDay(input.date)}.`,
-					match,
-					repaid
-				},
+				added: { ...added, id: result.id, match, repaid },
 				next: newTransactionValues(input.date, isOwn ? String(account.id) : ''),
 				suggestions: suggestDescriptions(db)
 			};
 		}
+		rememberJustDone(cookies, added);
 		const question = match ? 'match' : repaid.length > 0 ? 'repaid' : null;
 		redirect(303, placeOfAdded(input.date, result.id, todayIn(TZ), question));
 	}

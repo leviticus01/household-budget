@@ -46,7 +46,7 @@ A window at least 1024 pixels wide has its own layout, described here. The rest 
 ## Transactions
 
 - **Recent** lists this month, last month and anything dated later, newest first. The button at the end adds an earlier month.
-- **To-Do** lists everything pending, and every Reimbursable expense not yet paid back, whatever its date. Untick **Pending** or tick **Reimbursed** and it leaves the list; one that is both stays until both are done. **Undo** puts back the last one. The number on the tab is how many things are on the list, expected transactions included if you have them switched on.
+- **To-Do** lists everything pending, and every Reimbursable expense not yet paid back, whatever its date. Untick **Pending** or tick **Reimbursed** and it leaves the list; one that is both stays until both are done. **Undo**, in the banner that appears, puts back the last one. The number on the tab is how many things are on the list, expected transactions included if you have them switched on.
 - **Search** filters by text, month, account and category. Under **Dates, amounts and status** are a range of dates, the smallest and largest amount and the two ticks. The range includes both dates, and either can be left empty. It replaces the month, and choosing a month clears it. **Still owed** means Reimbursable expenses not yet paid back. Sort by newest or oldest first. Tapping a category on the Month page opens it here.
 - **Export CSV**, above the results of a search, downloads every transaction it found, including any behind **Show more**. To export everything, clear the search first. Open the file in Numbers, Excel or Google Sheets.
   - **Amount** is signed as in the list. Transfers and card payments have no sign, because the money only moved.
@@ -54,6 +54,7 @@ A window at least 1024 pixels wide has its own layout, described here. The rest 
   - An apostrophe is added in front of text that a spreadsheet would run as a formula, such as `=1+1`.
 - Each transaction shows the name of whoever added it, even after someone else edits it. To hide the names, switch off **Added by** in **Menu**, then **Display**.
 - Tap a transaction in any list to edit or delete it. Anyone in the household can change any of them.
+- After you add, edit, delete or tick a transaction, a banner says so for about 10 seconds. Tap **Undo** in it to put things back as they were, even from another page. If someone has changed the same transaction since, it says so and changes nothing.
 
 ## Month
 

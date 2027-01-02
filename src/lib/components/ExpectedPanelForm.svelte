@@ -20,7 +20,7 @@
 	const panel = useSidePanel();
 	const inPlace: InPlace = {
 		refused: (data) => refused(data),
-		saved: (data) => panel.saved(String(data.message), null)
+		saved: (data) => panel.saved({ done: String(data.message) }, null)
 	};
 	const putBack: InPlace = {
 		refused: async (data) => {
@@ -28,7 +28,7 @@
 			await refreshAll();
 		},
 		// Closes it too, because the next date in the form may no longer be the next one
-		saved: (data) => panel.saved(String(data.message), null)
+		saved: (data) => panel.saved({ done: String(data.message) }, null)
 	};
 	const discarded = untrack(() => form.discarded);
 </script>

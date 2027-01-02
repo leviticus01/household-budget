@@ -441,6 +441,116 @@ test('deleting asks first', async ({ page }) => {
 	await expect(row(page, 'Entered by mistake')).toHaveCount(0);
 });
 
+test('adding, editing and deleting can be undone from the banner', async ({ page }) => {
+	await signIn(page);
+	const banner = page.getByRole('status');
+	const undo = page.getByRole('button', { name: 'Undo' });
+	const lunch = row(page, 'Undo lunch');
+	const shared = { amount: '5', date: '2027-07-06', category: 'Misc', account: 'Northbank' };
+	await add(page, { ...shared, description: 'Undo lunch' });
+	await expect(banner).toHaveText('Added “Undo lunch” on Tue, Jul 6, 2027.');
+	await expect(undo).toBeInViewport({ ratio: 1 });
+	await checkOpenPage(page);
+
+	// It is said once, and stays away after a reload
+	await page.reload();
+	await expect(lunch).toBeVisible();
+	await expect(banner).toHaveCount(0);
+
+	await lunch.getByRole('link').click();
+	await fillIn(page, { amount: '6.50' });
+	await save(page);
+	await expect(lunch).toContainText('+$6.50');
+	await undo.click();
+	await expect(banner).toHaveText('“Undo lunch” is as it was before.');
+	await expect(lunch).toContainText('+$5');
+	await expect(undo).toHaveCount(0);
+
+	// It goes along to another page, and works from there
+	await lunch.getByRole('link').click();
+	await page.getByRole('button', { name: 'Delete' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+	await expect(lunch).toHaveCount(0);
+	const bar = page.getByRole('navigation', { name: 'Main' });
+	await bar.getByRole('link', { name: 'Month' }).click();
+	await expect(page).toHaveURL(/\/month/);
+	await undo.click();
+	await expect(banner).toHaveText('“Undo lunch” put back.');
+	await expect(page).toHaveURL(/\/month/);
+	await bar.getByRole('link', { name: 'Transactions' }).click();
+	await expect(lunch).toContainText('+$5');
+});
+
+test('the banner leaves by itself, and never covers Save on the form', async ({ page }) => {
+	await page.clock.install();
+	await signIn(page);
+	await add(page, {
+		amount: '5',
+		date: '2027-07-07',
+		description: 'Undo later',
+		category: 'Misc',
+		account: 'Northbank'
+	});
+	const banner = page.getByRole('status');
+	await expect(banner).toContainText('Undo later');
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Add' }).click();
+	const button = page.getByRole('button', { name: 'Save' });
+	await expect(button).toBeVisible();
+	const [save, notice] = [await button.boundingBox(), await banner.boundingBox()];
+	expect(notice!.y + notice!.height).toBeLessThan(save!.y);
+	await checkOpenPage(page);
+
+	// Not while the keyboard is on it
+	await page.getByRole('button', { name: 'Undo' }).focus();
+	await page.clock.runFor(20_000);
+	await expect(banner).toBeVisible();
+	await field(page, 'Amount').focus();
+	await page.clock.runFor(2000);
+	await expect(banner).toHaveCount(0);
+});
+
+test('undoing is refused once someone else has changed it', async ({ page, browser }) => {
+	await signIn(page);
+	await add(page, {
+		amount: '5',
+		date: '2027-07-08',
+		description: 'Undo shared',
+		category: 'Misc',
+		account: 'Northbank'
+	});
+	const other = await browser.newPage();
+	await signIn(other, sam);
+	await other.goto(page.url());
+	await row(other, 'Undo shared').getByRole('link').click();
+	await fillIn(other, { amount: '7' });
+	await save(other);
+	await expect(row(other, 'Undo shared')).toContainText('+$7');
+	await other.close();
+
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByRole('status')).toHaveText(
+		'Not undone, because it has been changed since.'
+	);
+	await expect(row(page, 'Undo shared')).toContainText('+$7');
+});
+
+test('undoing works without JavaScript', async ({ browser }) => {
+	const page = await browser.newPage({ javaScriptEnabled: false });
+	await signIn(page);
+	await add(page, {
+		amount: '5',
+		date: '2025-07-09',
+		description: 'Undo plainly',
+		category: 'Misc',
+		account: 'Northbank'
+	});
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByRole('status')).toHaveText('“Undo plainly” removed again.');
+	await expect(page).toHaveURL(/month=2025-07/);
+	await expect(row(page, 'Undo plainly')).toHaveCount(0);
+	await page.close();
+});
+
 test('editing something the other person just deleted says so', async ({ page, browser }) => {
 	await signIn(page);
 	await add(page, {

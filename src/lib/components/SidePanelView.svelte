@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
 	import type { TransactionFormValues } from '#lib/transaction-form.ts';
+	import type { Done } from './banner.svelte.ts';
 	import ConfirmAction from './ConfirmAction.svelte';
 	import ExpectedPanelForm from './ExpectedPanelForm.svelte';
 	import type { InPlace } from './form-save.svelte.ts';
@@ -13,10 +14,8 @@
 	} from './side-panel.svelte.ts';
 	import { alertClass, cardClass, secondaryButtonClass } from './styles.ts';
 	import TransactionForm from './TransactionForm.svelte';
-	import { useWideWindow } from './wide-window.svelte.ts';
 
 	const panel = useSidePanel();
-	const wide = useWideWindow();
 	const uid = $props.id();
 
 	type Errors = Record<string, string> | undefined;
@@ -41,17 +40,23 @@
 		problem = (data.problem as string | undefined) ?? '';
 	}
 
+	/** Transactions say what was done and how to undo it. Expected ones have only a message. */
+	const doneOf = (data: Record<string, unknown>): Done => ({
+		done: String(data.done ?? data.message),
+		undo: data.undo as string | null | undefined
+	});
+
 	const handle = (form: TransactionPanelForm): InPlace => ({
 		refused,
 		async saved(data, submitter) {
-			if (form.kind === 'edit') return panel.saved(String(data.message), form.id);
+			if (form.kind === 'edit') return panel.saved(doneOf(data), form.id);
 			const { added, next, suggestions } = data as {
-				added: { id: number; message: string } & PanelQuestion;
+				added: { id: number } & Done & PanelQuestion;
 				next: TransactionFormValues;
 				suggestions: TransactionPanelForm['suggestions'];
 			};
 			const asks = added.match !== null || added.repaid.length > 0;
-			await panel.saved(added.message, added.id, {
+			await panel.saved(added, added.id, {
 				form:
 					submitter === 'another'
 						? { ...form, action: '/transactions/new', initial: next, suggestions }
@@ -63,12 +68,12 @@
 
 	const removal: InPlace = {
 		refused,
-		saved: (data) => panel.saved(String(data.message), null)
+		saved: (data) => panel.saved(doneOf(data), null)
 	};
 
 	const answer = {
 		refused,
-		saved: (data: Record<string, unknown>) => panel.answered(String(data.message ?? data.done)),
+		saved: (data: Record<string, unknown>) => panel.answered(doneOf(data)),
 		decline() {
 			panel.question = null;
 			if (!panel.form) panel.close();
@@ -121,7 +126,7 @@
 						id={panel.form.id}
 						verb="Delete"
 						question="Delete this transaction?"
-						explanation="{panel.form.about}. This can't be undone."
+						explanation="{panel.form.about}. You can undo it for a moment afterwards."
 						isDestructive
 						inPlace={removal}
 					/>
@@ -240,21 +245,4 @@
 			</button>
 		</div>
 	</dialog>
-{/if}
-
-<!-- On desktop it is always there, because screen readers announce only changes inside one they
-     already know. Phones never open the panel. -->
-{#if wide.isWide || panel.message}
-	<div
-		role="status"
-		class="pointer-events-none fixed inset-x-0 bottom-20 z-20 flex justify-center px-4 lg:bottom-14"
-	>
-		{#if panel.message}
-			<p
-				class="max-w-xl rounded-xl bg-stone-900 px-4 py-3 wrap-anywhere text-white shadow-lg dark:bg-stone-100 dark:text-stone-900"
-			>
-				{panel.message}
-			</p>
-		{/if}
-	</div>
 {/if}

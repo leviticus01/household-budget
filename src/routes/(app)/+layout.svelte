@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { Banner, provideBanner, type Done } from '#lib/components/banner.svelte.ts';
+	import BannerView from '#lib/components/BannerView.svelte';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import SideMenu from '#lib/components/SideMenu.svelte';
 	import { Places } from '#lib/components/tab-places.svelte.ts';
@@ -13,7 +15,7 @@
 	import { provideWideWindow, WideWindow } from '#lib/components/wide-window.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { counterpart } from '#lib/wide.ts';
 	import { forgetDraft } from '#lib/audit-draft.ts';
 	import { forgetPlaces } from '#lib/tab-memory.ts';
@@ -25,7 +27,24 @@
 	const places = new Places();
 	const wide = new WideWindow(() => data.wasWide);
 	provideWideWindow(wide);
-	const panel = new SidePanel();
+
+	/** What the page shown has just done: its action's answer, or a transaction added on another page. */
+	const justDone = $derived.by((): Done | null => {
+		const answer = page.form as Partial<Done> | null | undefined;
+		if (answer?.done) return { done: answer.done, undo: answer.undo };
+		return (page.data.justDone as Done | null | undefined) ?? null;
+	});
+	const banner = new Banner(untrack(() => justDone));
+	provideBanner(banner);
+	let lastShown: string | null = null;
+	$effect(() => {
+		// The same answer can come back when the page's figures are refreshed
+		if (!justDone || (justDone.undo && justDone.undo === lastShown)) return;
+		lastShown = justDone.undo ?? null;
+		banner.show(justDone);
+	});
+
+	const panel = new SidePanel(banner);
 	provideSidePanel(panel);
 
 	/** Tables and lists side by side use the whole window. Other pages are easier to read when they are narrower. */
@@ -136,8 +155,13 @@
 		]}
 	>
 		{@render children()}
+		{#if banner.current}
+			<!-- Lets the end of the page scroll clear of the banner -->
+			<div class="h-12 shrink-0 lg:hidden"></div>
+		{/if}
 	</main>
 	<SidePanelView />
 </div>
 
 <BottomNav {places} />
+<BannerView />

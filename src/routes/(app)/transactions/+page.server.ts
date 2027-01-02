@@ -11,8 +11,7 @@ import {
 	discardExpected,
 	enterExpected,
 	listWaiting,
-	markExpected,
-	restoreExpected
+	markExpected
 } from '#lib/server/services/expected.ts';
 import { getPreferences } from '#lib/server/services/preferences.ts';
 import {
@@ -35,7 +34,10 @@ import {
 	sinceFilter,
 	sinceValues
 } from '#lib/server/transaction-filters.ts';
+import { takeJustDone } from '#lib/server/just-done.ts';
 import { readTransactionForm } from '#lib/server/transaction-form.ts';
+import { snapshotOf, undoChange, type Change } from '#lib/server/services/undo.ts';
+import { undoLog } from '#lib/server/undo-log.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const ALREADY_DELETED = 'That transaction has already been deleted.';
@@ -100,7 +102,7 @@ function listFor(params: URLSearchParams, today: string) {
 	};
 }
 
-export const load: PageServerLoad = ({ url, locals }) => {
+export const load: PageServerLoad = ({ url, locals, cookies }) => {
 	if (!locals.user) redirect(303, '/login');
 	const today = todayIn(TZ);
 	const { rows, ...list } = listFor(url.searchParams, today);
@@ -120,6 +122,8 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		/** Transactions that are pending or owed, which To-Do lists after those. */
 		toDoTransactions: countTransactions(db, { isToDo: true }),
 		match,
+		/** The transaction just added, for the banner. */
+		justDone: takeJustDone(cookies, locals.user.id),
 		/** Expenses that the repayment just added may have paid back. */
 		repaid,
 		/** Who to offer in the desktop table's Added by filter. */
@@ -146,6 +150,14 @@ function readExpected(form: FormData): { id: number; date: string } {
 	return { id: readId(textField(form, 'id')) ?? 0, date: textField(form, 'date') };
 }
 
+const NOT_UNDONE = {
+	changed: 'Not undone, because it has been changed since.',
+	unusable: 'Not undone, because its category or account has been changed since.'
+};
+
+const undoable = (userId: number, message: string, change: Change) =>
+	undoLog.add(userId, message, change, new Date());
+
 export const actions = {
 	createExpected: async ({ request, locals }) => {
 		if (!locals.user) redirect(303, '/login');
@@ -157,61 +169,95 @@ export const actions = {
 					result.reason === 'invalid' ? 'It needs a change first. Tap Edit instead.' : NOT_OPEN
 			});
 		}
-		return { done: `Transaction created on ${formatDay(date)}.` };
+		return undoable(locals.user.id, `Transaction created on ${formatDay(date)}.`, {
+			kind: 'transaction',
+			before: null,
+			after: snapshotOf(db, result.id)
+		});
 	},
-	discardExpected: async ({ request }) => {
+	discardExpected: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
 		const { id, date } = readExpected(await request.formData());
 		const description = discardExpected(db, id, date);
 		if (description === null) return fail(404, { problem: NOT_OPEN });
-		return {
-			done: `“${description}” discarded for ${formatDay(date)}.`,
-			undoDiscard: { id, date }
-		};
-	},
-	restoreExpected: async ({ request }) => {
-		const { id, date } = readExpected(await request.formData());
-		if (!restoreExpected(db, id, date)) return fail(404, { problem: NOT_OPEN });
-		return { done: 'Put back.' };
+		return undoable(locals.user.id, `“${description}” discarded for ${formatDay(date)}.`, {
+			kind: 'discard',
+			expectedId: id,
+			date,
+			description
+		});
 	},
 	/** Yes to whether the transaction just added is an expected one. */
-	match: async ({ request }) => {
+	match: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
 		const form = await request.formData();
 		const { id, date } = readExpected(form);
-		const match = markExpected(db, readId(textField(form, 'transactionId')) ?? 0, id, date);
+		const transactionId = readId(textField(form, 'transactionId')) ?? 0;
+		const before = snapshotOf(db, transactionId);
+		const match = markExpected(db, transactionId, id, date);
 		if (!match) return fail(404, { problem: NOT_OPEN });
-		return { message: `“${match.description}” for ${formatDay(date)} is marked as entered.` };
+		return undoable(
+			locals.user.id,
+			`“${match.description}” for ${formatDay(date)} is marked as entered.`,
+			{ kind: 'transaction', before, after: snapshotOf(db, transactionId) }
+		);
 	},
-	update: async ({ request }) => {
+	update: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
 		const form = await request.formData();
 		const id = readId(textField(form, 'id'));
 		const { values, input } = readTransactionForm(form);
+		const before = id ? snapshotOf(db, id) : null;
 		const result = id ? updateTransaction(db, id, input) : null;
 		if (id && result && !result.ok && result.reason === 'invalid') {
 			return fail(400, { failed: { id, values }, errors: result.errors });
 		}
 		if (!result?.ok) return fail(404, { problem: ALREADY_DELETED });
-		// An edit can move it out of the filters being shown, so say where it went
-		return { message: `Saved “${input.description.trim()}” on ${formatDay(input.date)}.` };
+		return undoable(
+			locals.user.id,
+			// An edit can move it out of the filters being shown, so say where it went
+			`Saved “${input.description.trim()}” on ${formatDay(input.date)}.`,
+			{ kind: 'transaction', before, after: snapshotOf(db, result.id) }
+		);
 	},
 	/** One tick in To-Do. It disappears from the list, so the answer says how to put it back. */
-	flag: async ({ request }) => {
+	flag: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
 		const form = await request.formData();
 		const id = readId(textField(form, 'id'));
 		const flag = FLAGS.find((name) => name === textField(form, 'flag'));
 		const isOn = form.has('isOn');
 		if (!id || !flag) return fail(400, { problem: 'Reload the page and try again.' });
+		const before = snapshotOf(db, id);
 		const description = setFlag(db, id, flag, isOn);
 		if (description === null) {
 			return fail(404, { problem: 'That transaction has been changed or deleted since.' });
 		}
-		return {
-			done: `“${description}” ${FLAG_MESSAGES[flag][isOn ? 'on' : 'off']}.`,
-			undo: form.has('isUndo') ? null : { id, flag, isOn: !isOn }
-		};
+		return undoable(
+			locals.user.id,
+			`“${description}” ${FLAG_MESSAGES[flag][isOn ? 'on' : 'off']}.`,
+			{ kind: 'transaction', before, after: snapshotOf(db, id) }
+		);
 	},
-	delete: async ({ request }) => {
+	delete: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
 		const id = readId(textField(await request.formData(), 'id'));
+		const before = id ? snapshotOf(db, id) : null;
 		if (!id || !deleteTransaction(db, id)) return fail(404, { problem: ALREADY_DELETED });
-		return { message: 'Transaction deleted.' };
+		return undoable(locals.user.id, 'Transaction deleted.', {
+			kind: 'transaction',
+			before,
+			after: null
+		});
+	},
+	/** Any of the above, or adding one. The banner sends it from every page. */
+	undo: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+		const key = textField(await request.formData(), 'undo');
+		const change = undoLog.take(locals.user.id, key, new Date());
+		if (!change) return fail(404, { problem: 'It is too late to undo that.' });
+		const result = undoChange(db, change);
+		if (!result.ok) return fail(409, { problem: NOT_UNDONE[result.reason] });
+		return { done: result.message, undo: null, undoneId: result.transactionId };
 	}
 } satisfies Actions;

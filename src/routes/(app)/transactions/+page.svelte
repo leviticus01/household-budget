@@ -1,8 +1,6 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { fromAction } from 'svelte/attachments';
 	import ExpectedToDo from '#lib/components/ExpectedToDo.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import FlagCheckbox from '#lib/components/FlagCheckbox.svelte';
@@ -25,20 +23,6 @@
 
 	const wide = useWideWindow();
 	const list = $derived(data.list);
-
-	type Fields = Record<string, unknown> | undefined;
-	let undoProblem = $state('');
-	/** Puts a tick back without losing the place in the list. */
-	const undo: SubmitFunction<Fields, Fields> = () => {
-		undoProblem = '';
-		return async ({ result, update }) => {
-			if (result.type === 'error') {
-				undoProblem = 'Not undone. Check your connection, then try again.';
-				return;
-			}
-			await update({ reset: false, refreshAll: true, navigate: false });
-		};
-	};
 
 	type Row = PageProps['data']['rows'][number];
 
@@ -265,7 +249,7 @@
 										question="Delete this transaction?"
 										explanation="{row.description}, {formatCents(
 											Math.abs(row.amountCents)
-										)} on {day}. This can't be undone."
+										)} on {day}. You can undo it for a moment afterwards."
 										isDestructive
 									/>
 								</div>
@@ -294,38 +278,4 @@
 			Show {list.earlier.label}
 		</a>
 	{/if}
-{/if}
-
-{#if form?.done}
-	<!-- Above the bottom bar, so it is in view however far down the list you are, and nothing moves -->
-	<div
-		class="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 px-4 lg:bottom-14 lg:left-60"
-	>
-		<div
-			class="pointer-events-auto mx-auto flex max-w-2xl items-center gap-3 rounded-xl bg-stone-900 py-1 pr-1 pl-4 text-white shadow-lg dark:bg-stone-100 dark:text-stone-900"
-		>
-			<p role="status" class="min-w-0 flex-1 py-2 wrap-anywhere">{undoProblem || form.done}</p>
-			{#if form.undo}
-				<form method="POST" action="?{list.search}&/flag" {@attach fromAction(enhance, () => undo)}>
-					<input type="hidden" name="id" value={form.undo.id} />
-					<input type="hidden" name="flag" value={form.undo.flag} />
-					<input type="hidden" name="isUndo" value="on" />
-					{#if form.undo.isOn}<input type="hidden" name="isOn" value="on" />{/if}
-					<button class="min-h-11 rounded-lg px-3 font-semibold underline">Undo</button>
-				</form>
-			{:else if form.undoDiscard}
-				<form
-					method="POST"
-					action="?{list.search}&/restoreExpected"
-					{@attach fromAction(enhance, () => undo)}
-				>
-					<input type="hidden" name="id" value={form.undoDiscard.id} />
-					<input type="hidden" name="date" value={form.undoDiscard.date} />
-					<button class="min-h-11 rounded-lg px-3 font-semibold underline">Undo</button>
-				</form>
-			{/if}
-		</div>
-	</div>
-	<!-- Lets the last transaction scroll clear of it -->
-	<div class="h-12"></div>
 {/if}
