@@ -9,6 +9,7 @@ import {
 	todayIn
 } from '../../src/lib/domain/dates.ts';
 import {
+	actAsIPhoneApp,
 	add,
 	checkOpenPage,
 	delayScripts,
@@ -757,6 +758,57 @@ test('export a search as CSV', async ({ page }) => {
 	await page.context().clearCookies();
 	await link.click();
 	await expect(page).toHaveURL('/login');
+});
+
+test('an installed iPhone app saves the CSV through the share sheet', async ({ page }) => {
+	const shared = await actAsIPhoneApp(page, ['', 'AbortError', 'NotAllowedError', '', 'DataError']);
+	let downloads = 0;
+	page.on('download', () => downloads++);
+	await signIn(page);
+	await add(page, {
+		amount: '8',
+		account: 'Northbank',
+		category: 'Giving',
+		date: '2041-05-01',
+		description: 'Shared ledger'
+	});
+	const address = '/transactions?view=search&month=2041-05&q=shared';
+	await page.goto(address, { waitUntil: 'networkidle' });
+	const link = page.getByRole('link', { name: 'Export CSV' });
+	const problem = page.getByRole('main').getByRole('alert');
+
+	await link.click();
+	await expect.poll(() => shared.length).toBe(1);
+	expect(shared[0].name).toBe(`transactions-${todayIn(TIME_ZONE)}.csv`);
+	expect(shared[0].text).toContain('Shared ledger');
+
+	// Closing the share sheet says nothing
+	await link.click();
+	await expect.poll(() => shared.length).toBe(2);
+	await expect(link).toBeVisible();
+	await expect(problem).toHaveCount(0);
+
+	// When iOS wants another tap, the file is kept for it
+	await link.click();
+	await page.getByRole('button', { name: 'Save CSV' }).click();
+	await expect.poll(() => shared.length).toBe(4);
+	expect(shared[3]).toEqual(shared[2]);
+
+	await link.click();
+	await expect(problem).toHaveText('The file could not be saved. Try again.');
+	expect(await overflow(page)).toBe(0);
+	await page.route('**/export/transactions?*', (route) => route.abort());
+	await link.click();
+	await expect(problem).toContainText('Check your connection');
+	await page.unroute('**/export/transactions?*');
+	expect(downloads).toBe(0);
+	await expect(page).toHaveURL(address);
+
+	// Once the session has ended, it leads to signing in
+	await page.context().clearCookies();
+	await link.click();
+	await expect(page).toHaveURL('/login');
+	expect(shared).toHaveLength(5);
 });
 
 test('Recent shows this month and last month, then earlier ones on request', async ({ page }) => {

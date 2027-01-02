@@ -14,6 +14,7 @@
 	import { savedTransactionValues } from '#lib/transaction-form.ts';
 	import type { PageData } from '../../routes/(app)/transactions/$types.js';
 	import ExpectedToDo from './ExpectedToDo.svelte';
+	import ExportLink from './ExportLink.svelte';
 	import { useSidePanel } from './side-panel.svelte.ts';
 	import { compactButtonClass, compactInputClass } from './styles.ts';
 	import TransactionTable from './TransactionTable.svelte';
@@ -231,14 +232,9 @@
 					Show more
 				</a>
 			{/if}
-			<!-- Not `download`, which would save the sign-in page as the file once a session has ended -->
-			<a
-				href={resolve(`/export/transactions?${searchOf(values)}`)}
-				data-sveltekit-reload
-				class="{compactButtonClass} ml-auto"
-			>
-				Export CSV
-			</a>
+			<div class="ml-auto">
+				<ExportLink search={searchOf(values)} class={compactButtonClass} />
+			</div>
 		{/if}
 	</div>
 {/if}

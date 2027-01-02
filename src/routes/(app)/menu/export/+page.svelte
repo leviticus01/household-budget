@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Field from '#lib/components/Field.svelte';
+	import { FileShare } from '#lib/components/file-share.svelte.ts';
 	import MenuHeading from '#lib/components/MenuHeading.svelte';
 	import Notice from '#lib/components/Notice.svelte';
 	import { cardClass, settingsButtonClass, settingsInputClass } from '#lib/components/styles.ts';
@@ -9,6 +11,8 @@
 	let { data }: PageProps = $props();
 
 	let password = $state('');
+	const share = new FileShare();
+	const address = resolve('/export/database');
 </script>
 
 <svelte:head>
@@ -16,14 +20,23 @@
 </svelte:head>
 
 <MenuHeading title="Export database" />
-<Notice result={data.problem ? { problem: data.problem } : null} />
+<Notice
+	result={share.problem || data.problem ? { problem: share.problem || data.problem || '' } : null}
+/>
 
-<!-- Not enhanced: the browser itself has to receive the file, and it stays on this page then -->
+<!-- Not enhanced: the browser itself has to receive the file, and it stays on this page then. Only
+     the app on an iPhone's home screen can't, and FileShare takes over there. -->
 <form
 	method="POST"
 	action="/export/database"
 	class="{cardClass} flex flex-col gap-4 p-4 lg:gap-3 lg:p-3"
-	onsubmit={() => {
+	onsubmit={(event) => {
+		share.take(
+			event,
+			address,
+			{ name: 'household-budget.db', type: 'application/octet-stream' },
+			new FormData(event.currentTarget)
+		);
 		// Once the browser has read it, so that it isn't left on the screen
 		setTimeout(() => (password = ''));
 	}}
@@ -52,5 +65,13 @@
 			/>
 		{/snippet}
 	</Field>
-	<button class={settingsButtonClass}>Download</button>
+	<button class={settingsButtonClass} disabled={share.fetching}>
+		{share.fetching ? 'Preparing…' : 'Download'}
+	</button>
+	{#if share.isWaiting(address)}
+		<p role="status">The file is ready.</p>
+		<button type="button" class={settingsButtonClass} onclick={() => share.shareWaiting()}>
+			Save file
+		</button>
+	{/if}
 </form>

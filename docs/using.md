@@ -48,7 +48,7 @@ A window at least 1024 pixels wide has its own layout, described here. The rest 
 - **Recent** lists this month, last month and anything dated later, newest first. The button at the end adds an earlier month.
 - **To-Do** lists everything pending, and every Reimbursable expense not yet paid back, whatever its date. Untick **Pending** or tick **Reimbursed** and it leaves the list; one that is both stays until both are done. **Undo**, in the banner that appears, puts back the last one. The number on the tab is how many things are on the list, expected transactions included if you have them switched on.
 - **Search** filters by text, month, account and category. Under **Dates, amounts and status** are a range of dates, the smallest and largest amount and the two ticks. The range includes both dates, and either can be left empty. It replaces the month, and choosing a month clears it. **Still owed** means Reimbursable expenses not yet paid back. Sort by newest or oldest first. Tapping a category on the Month page opens it here.
-- **Export CSV**, above the results of a search, downloads every transaction it found, including any behind **Show more**. To export everything, clear the search first. Open the file in Numbers, Excel or Google Sheets.
+- **Export CSV**, above the results of a search, downloads every transaction it found, including any behind **Show more**. To export everything, clear the search first. Open the file in Numbers, Excel or Google Sheets. In the app on an iPhone's home screen, choose where the file goes, such as **Save to Files**.
   - **Amount** is signed as in the list. Transfers and card payments have no sign, because the money only moved.
   - **Running total change** is what each transaction added to the running total or took from it, so the column adds up to the effect of them all. It follows your **Count Reimbursable** switch. Starting balances aren't transactions, so they aren't in the file.
   - An apostrophe is added in front of text that a spreadsheet would run as a formula, such as `=1+1`.
@@ -133,6 +133,6 @@ It has four groups: **Budget**, **Manage**, **Settings** and **About**. The vers
   - **Count Reimbursable switch**: while it is hidden, Reimbursable always counts in the surplus.
   - **Added by**: the name on each transaction.
 - **User** is where you change your password.
-- **Export database** downloads a copy of the whole budget as one file, after you enter your password. Anyone who has the file can read your finances, so keep it private. It doesn't hold anyone's password. To put it back, see [Restore](maintenance.md#restore). It doesn't replace the server's own backups.
+- **Export database** downloads a copy of the whole budget as one file, after you enter your password. Anyone who has the file can read your finances, so keep it private. It doesn't hold anyone's password. To put it back, see [Restore](maintenance.md#restore). It doesn't replace the server's own backups. In the app on an iPhone's home screen, choose where the file goes, such as **Save to Files**.
 - **Display** and **User** affect only you. Everything under **Budget** and **Manage** is shared, except the switch that shows expected transactions.
 - **What's new** lists what each version changed. **User guide** opens this guide on GitHub, which needs the internet.

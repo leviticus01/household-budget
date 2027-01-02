@@ -89,3 +89,31 @@ export async function checkOpenPage(page: Page, address = page.url()) {
 	expect.soft(found, address).toEqual([]);
 	expect.soft(await overflow(page), `${address} is too wide`).toBe(0);
 }
+
+/**
+ * Makes the page act like the app on an iPhone's home screen, where files go through the share sheet.
+ * `answers` are how each share ends: an error's name, or '' for success. Returns what was shared.
+ */
+export async function actAsIPhoneApp(page: Page, answers: string[]) {
+	const shared: { name: string; text: string }[] = [];
+	await page.exposeFunction('recordShare', (name: string, text: string) => {
+		shared.push({ name, text });
+		return answers[shared.length - 1] ?? '';
+	});
+	await page.addInitScript(() => {
+		const record = (
+			window as unknown as { recordShare: (name: string, text: string) => Promise<string> }
+		).recordShare;
+		Object.defineProperties(navigator, {
+			standalone: { value: true },
+			canShare: { value: () => true },
+			share: {
+				value: async ({ files }: { files: File[] }) => {
+					const problem = await record(files[0].name, await files[0].text());
+					if (problem) throw new DOMException('Refused by the test', problem);
+				}
+			}
+		});
+	});
+	return shared;
+}

@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ExpectedToDo from '#lib/components/ExpectedToDo.svelte';
+	import ExportLink from '#lib/components/ExportLink.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import FlagCheckbox from '#lib/components/FlagCheckbox.svelte';
 	import MatchOffer from '#lib/components/MatchOffer.svelte';
@@ -115,14 +116,7 @@
 				{/if}
 			</p>
 			{#if list.view === 'search' && list.total > 0}
-				<!-- Not `download`, which would save the sign-in page as the file once a session has ended -->
-				<a
-					href={resolve(`/export/transactions?${list.search}`)}
-					data-sveltekit-reload
-					class={secondaryButtonClass}
-				>
-					Export CSV
-				</a>
+				<ExportLink search={list.search} class={secondaryButtonClass} />
 			{/if}
 		</div>
 	{/if}

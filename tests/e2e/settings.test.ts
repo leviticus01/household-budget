@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { add, delayScripts, field, overflow, rearrange, save } from './helpers.ts';
+import { actAsIPhoneApp, add, delayScripts, field, overflow, rearrange, save } from './helpers.ts';
 import { alex, jo, kim, lee, pat, robin, signIn, submitLogin } from './users.ts';
 
 // These run after the other tests, but beside each other. Each one uses its own accounts,
@@ -685,6 +685,26 @@ test('the database is downloaded after entering the password', async ({ page, br
 	await plain.getByRole('button', { name: 'Download' }).click();
 	expect((await again).suggestedFilename()).toMatch(/\.db$/);
 	await plain.close();
+});
+
+test('an installed iPhone app saves the database through the share sheet', async ({ page }) => {
+	const shared = await actAsIPhoneApp(page, ['NotAllowedError', '']);
+	await signIn(page, robin);
+	await page.goto('/menu/export', { waitUntil: 'networkidle' });
+	await field(page, 'Your password').fill('wrong password');
+	await page.getByRole('button', { name: 'Download' }).click();
+	await expect(page.getByRole('alert')).toHaveText('That is not your password.');
+	expect(shared).toHaveLength(0);
+
+	await page.waitForLoadState('networkidle');
+	await field(page, 'Your password').fill(robin.password);
+	await page.getByRole('button', { name: 'Download' }).click();
+	await page.getByRole('button', { name: 'Save file' }).click();
+	await expect.poll(() => shared.length).toBe(2);
+	expect(shared[1].name).toMatch(/^household-budget-\d{4}-\d\d-\d\d\.db$/);
+	expect(shared[1].text.startsWith('SQLite format 3')).toBe(true);
+	await expect(page.getByRole('button', { name: 'Save file' })).toHaveCount(0);
+	await expect(field(page, 'Your password')).toHaveValue('');
 });
 
 test('settings forms keep what was typed before scripts load', async ({ page }) => {
