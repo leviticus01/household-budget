@@ -27,15 +27,15 @@ If you also run the app for your own household, `npm run dev:load -- path/to/bac
 
 ## Test
 
-| Command               | What it does                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| `npm test`            | Runs the unit tests                                                                |
-| `npm run test:e2e`    | Builds the app and tests it in a phone-sized browser, with groups of tests at once |
-| `npx playwright test` | The same tests, one group after another. Use it for a single file                  |
-| `npm run check`       | Checks types                                                                       |
-| `npm run lint`        | Checks formatting and code style                                                   |
-| `npm run format`      | Fixes formatting                                                                   |
-| `npm run screenshots` | Makes the README's pictures again, with invented data                              |
+| Command               | What it does                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `npm test`            | Runs the unit tests                                                                  |
+| `npm run test:e2e`    | Builds the app and tests it at phone and desktop sizes, with groups of tests at once |
+| `npx playwright test` | The same tests, one group after another. Use it for a single file                    |
+| `npm run check`       | Checks types                                                                         |
+| `npm run lint`        | Checks formatting and code style                                                     |
+| `npm run format`      | Fixes formatting                                                                     |
+| `npm run screenshots` | Makes the README's pictures again, with invented data                                |
 
 Tests use temporary databases. Unit tests sit next to the code, as `src/**/*.test.ts`, and end-to-end tests are in `tests/e2e/`.
 
@@ -71,6 +71,7 @@ Replace `static/icon.svg` with a square picture that has nothing important near 
 
 1. Run `npm version 1.2.0 --no-git-tag-version` with the new number. [CHANGELOG.md](../CHANGELOG.md) says what the numbers mean.
 2. Add the version to the top of the changelog, written for the people using the app, and say if it changes the database. A unit test checks that the numbers match.
+   For a new major version, also change the number after `BUDGET_VERSION:-` in `deploy/install.sh`, `deploy/compose.yml` and `deploy/compose.caddy.yml`, which a test checks too, and start the notes with a **To update from** line: servers stay on the old one until their `.env` is changed.
 3. Commit, tag that commit with `git tag -a v1.2.0 -m "Version 1.2.0"`, and push both.
 
 GitHub then runs every test, publishes the images, and creates a GitHub release with the changelog's text and `deploy/install.sh`. Servers get the images with `update.sh`; new installations download `install.sh` from the newest release.

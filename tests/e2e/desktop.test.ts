@@ -593,6 +593,7 @@ test('the menu’s quick choices change any page at once, and the Display page f
 	await expect(form.getByRole('switch', { name: 'Rearrange button' })).toBeHidden();
 	await expect(form.getByRole('switch', { name: 'Count Reimbursable switch' })).toBeHidden();
 	await expect(form.getByRole('combobox', { name: 'Show expenses as' })).toBeHidden();
+	await expect(form.getByRole('group', { name: /^Cards that start open/ })).toHaveCount(0);
 	await form.getByRole('switch', { name: 'Additional stats' }).click();
 	await form.getByRole('button', { name: 'Save' }).click();
 	await expect(form.getByRole('status')).toHaveText('Saved.');
@@ -600,6 +601,14 @@ test('the menu’s quick choices change any page at once, and the Display page f
 	await expect(choices.getByRole('switch', { name: 'Charts' })).toBeChecked();
 	await page.setViewportSize({ width: 800, height: 800 });
 	await expect(form.getByRole('switch', { name: 'Rearrange button' })).toBeChecked();
+	for (const card of await form
+		.getByRole('group', { name: /^Cards that start open/ })
+		.getByRole('switch')
+		.all()) {
+		await expect(card).toBeChecked();
+	}
+	await page.reload();
+	await expect(form.getByRole('switch', { name: 'Monthly summary' })).toBeChecked();
 	await expect(form.getByRole('switch', { name: 'Count Reimbursable switch' })).toBeChecked();
 });
 

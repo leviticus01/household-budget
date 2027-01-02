@@ -4,7 +4,7 @@
 set -euo pipefail
 
 IMAGE=${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}
-VERSION=${BUDGET_VERSION:-1}
+VERSION=${BUDGET_VERSION:-2}
 DIR=${BUDGET_DIR:-/opt/household-budget}
 CRON_FILE=/etc/cron.d/household-budget
 
@@ -219,7 +219,7 @@ choose_settings() {
 	cat >"$file" <<END
 # Made by install.sh. Holds secrets: never share it. After a change, run: sudo docker compose up -d --wait
 
-# The version to run. 1 means the newest 1.x, and 1.2.3 means exactly that one.
+# The version to run. 2 means the newest 2.x, and 2.0.1 means exactly that one.
 BUDGET_IMAGE=$IMAGE
 BUDGET_VERSION=$VERSION
 COMPOSE_FILE=$COMPOSE_FILES

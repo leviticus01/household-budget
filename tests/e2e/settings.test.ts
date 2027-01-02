@@ -89,21 +89,6 @@ test('Menu opens from the bottom bar, and every page fits a narrow phone', async
 	}
 });
 
-test('addresses from before 1.2.0 lead to the same pages', async ({ page }) => {
-	await page.goto('/settings/budgets?year=2031');
-	await expect(page).toHaveURL('/login');
-	await signIn(page);
-	for (const [old, now] of [
-		['/settings', '/menu'],
-		['/settings/password', '/menu/user'],
-		['/settings/audits/new', '/menu/audits/new'],
-		['/settings/budgets?year=2031&edit=1', '/menu/budgets?year=2031&edit=1']
-	]) {
-		await page.goto(old);
-		await expect(page).toHaveURL(now);
-	}
-});
-
 test('menu pages need sign-in', async ({ page }) => {
 	for (const path of [
 		'',

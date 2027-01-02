@@ -4,7 +4,7 @@ services:
     ports: !reset []
 
   caddy:
-    image: ${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}-caddy:${BUDGET_VERSION:-1}
+    image: ${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}-caddy:${BUDGET_VERSION:-2}
     restart: unless-stopped
     depends_on:
       - app

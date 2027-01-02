@@ -178,14 +178,10 @@
 		{/each}
 	{/snippet}
 	{@render switchGroup('Show', showSwitches)}
-	<p
-		class="hidden border-t border-stone-200 pt-3 text-[0.8125rem] text-stone-600 lg:block dark:border-stone-800 dark:text-stone-400"
-	>
-		The rest is for the Month and Year pages, which a narrow window or a phone shows in place of
-		Overview.
-	</p>
-	{@render switchGroup('Cards that start open on the month page', monthSwitches)}
-	{@render switchGroup('Cards that start open on the year page', yearSwitches)}
+	<div class="flex flex-col gap-5 lg:hidden">
+		{@render switchGroup('Cards that start open on the month page', monthSwitches)}
+		{@render switchGroup('Cards that start open on the year page', yearSwitches)}
+	</div>
 	<button disabled={save.submitting} class={settingsButtonClass}>
 		{save.submitting ? 'Saving…' : 'Save'}
 	</button>

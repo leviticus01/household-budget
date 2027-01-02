@@ -8,8 +8,29 @@ A device stays signed in until it goes unused for 90 days. After 5 failed sign-i
 
 ## Moving around
 
-- Each tab in the bottom bar reopens where you left it: the month, the year, the filters or the page in Menu. Double tap a tab to go back to its start, such as the current month.
+- On a phone, each tab in the bottom bar reopens where you left it: the month, the year, the filters or the page in Menu. Double tap a tab to go back to its start, such as the current month.
 - Closing the app or signing out makes every tab start afresh.
+
+## On a computer
+
+A window at least 1024 pixels wide has its own layout, described here. The rest of this guide describes the phone's pages, which a narrower window shows too. The figures and rules are the same in both.
+
+- **Menu:** it stays on the left. Each item reopens where you left it, and clicking the open one again goes back to its start. The version, this guide and **What's new** are at the bottom.
+- **Overview** takes the place of Month and Year, and opens first if either of them is your home screen. Choose the month at the top. The year's figures are always the year to date.
+  - Click an amount spent or received to see its transactions.
+  - Click a category's name to see its 12 months.
+  - The pen beside **Starting balance** works as it does on the Month page.
+  - **Expected** has its own column if you have expected transactions switched on. It is red if it would put the category over budget.
+- **Transactions** is one table, which opens with everything since the start of last month.
+  - Click a column's heading to sort by it or filter it. Choosing several values in one column finds any of them, and filters in different columns combine.
+  - The filters in use are listed above the table. Click one to remove it.
+  - Below the table are how many transactions it found, the money in and out, and **Export CSV**. Moves between your own accounts are in neither figure.
+  - **To-Do** is beside **All**, above the table.
+- **Adding and editing:** click **Add transaction** or press **Shift+N** on any page, or click a row to edit it. The form opens on the right, and the page stays where it is. **Save and add another** keeps the date and account for the next one. **Escape** closes the form, and it asks before dropping anything you haven't saved.
+- **Accounts & Categories** are side by side. Click one to change it.
+- **Expected Transactions** is a table. Click a row to edit it in the panel on the right.
+- **Audits** lists the saved ones beside the open one. In a new audit, the comparison stays in view while you fill in the steps.
+- **The arrow beside Display** opens switches that save at once: **Charts**, **Additional stats**, **Added by** and **Count Reimbursable**. **Rearrange categories** is there too, and sets the order on your phone as well. If you had hidden **Count Reimbursable** on your phone, switching it off here shows it there again.
 
 ## Entering transactions
 
@@ -104,7 +125,7 @@ It has three groups: **Finances**, **Settings** and **About**. The version you a
 - **Totals**, at the top of **Plan Budget Amounts**, adds up income, expenses and money set aside, per month and per year, and shows what is left over. A minus sign means more is planned than comes in. A percent budget counts as that percent of planned income. A budget for a single month counts only in the year. Archived categories are left out.
 - **Different for one month** gives a single month its own budget. It keeps it when the year's budget changes, until you tap **Remove**.
 - To start a new year, go to it in **Plan Budget Amounts** and tap **Copy … budgets**. It fills in only what the new year doesn't have yet, and leaves out archived categories and budgets for single months.
-- **Display** sets the light or dark theme, which screen opens first, and which cards start open on the Month and Year pages. **Show expenses as** chooses the main figure beside each expense on the Month and Year pages: **$ left**, **$ spent** or **% used**. The switches under **Show** all start on, and hide what you don't use:
+- **Display** sets the light or dark theme, which screen opens first, and which cards start open on the Month and Year pages. On a computer it shows only the settings that matter there. **Show expenses as** chooses the main figure beside each expense on the Month and Year pages: **$ left**, **$ spent** or **% used**. The switches under **Show** all start on, and hide what you don't use:
   - **Charts**: the pie chart on the Month page, and **Income and expenses** on the Year page.
   - **Additional stats**: percentages of income on the Month page. On the Year page, how much of the year has passed and how much of its plan is used.
   - **Rearrange button**: hiding it keeps the order you chose.

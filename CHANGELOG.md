@@ -4,13 +4,40 @@ What changed in each version, newest first. The running version is at the bottom
 
 Versions follow [Semantic Versioning](https://semver.org), read this way for an app:
 
-- **Major:** updating needs something done by hand, such as changing a setting or converting data.
+- **Major:** updating needs something done by hand, such as changing a setting or converting data, or the app is redesigned. Servers never move to one by themselves.
 - **Minor:** new features, including database changes that apply themselves.
 - **Patch:** bug fixes, and small changes that add no feature and don't change how anything works, such as moving a switch.
 
 Before 1.0.0, a minor version may also need something done by hand. It says so here if it does. 1.0.0 is the version that meets the definition of done in [architecture.md](architecture.md).
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
+
+## 2.0.0 (2027-01-01)
+
+The app has a new layout for computers. Phones keep theirs. The database doesn't change.
+
+**To update from 1.x:** in `.env` on the server, change `BUDGET_VERSION=1` to `BUDGET_VERSION=2`, then update as usual. Until you do, updates stay on 1.x.
+
+### Added
+
+- In a window at least 1024 pixels wide, the app has a menu on the left and uses the whole window. A narrower window shows the same pages as a phone.
+- **Overview** puts the month and the year in one table, in place of the Month and Year pages. Click a figure for its transactions, or a category for its 12 months. The charts, accounts and a summary of each month are on the same page.
+- **Transactions** is a table that starts with last month. Each column's heading sorts and filters it, by several values at once if you like.
+- Transactions are added and edited in a panel on the right, without leaving the page. **Shift+N** opens it from anywhere, and **Save and add another** keeps the date and account.
+- **Accounts & Categories** are side by side on one page. **Expected Transactions** are a table. **Audits** shows the list beside the open audit, and a new audit keeps its comparison in view.
+- The arrow beside **Display** in the menu opens switches for charts, additional stats, names and **Count Reimbursable**, and a button to rearrange categories.
+
+### Changed
+
+- If **Count Reimbursable** is hidden on your phone, switching it off on a computer shows it on the phone again.
+
+### Removed
+
+- The addresses that started with `/settings`, from before 1.2.0, no longer work. The pages are under `/menu`.
+
+### Fixed
+
+- After you save an audit, the button says **Start an audit** again. It said **Continue your audit** with nothing left to continue.
 
 ## 1.3.0 (2027-01-01)
 

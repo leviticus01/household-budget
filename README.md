@@ -8,6 +8,10 @@ A self-hosted budget app for a household. Everyone shares one budget, on your ow
   <img src="docs/images/year.png" width="260" alt="The year page: the surplus so far, and income and spending against the plan">
 </p>
 
+<p>
+  <img src="docs/images/overview.png" width="800" alt="The overview on a computer: the month and the year side by side for each category, with charts beside them">
+</p>
+
 The figures are invented.
 
 ## What it does
@@ -15,6 +19,7 @@ The figures are invented.
 - **Budget and actual, side by side.** Set an amount or a percent of income for each category, for the year or a single month.
 - **One running total** of the money you have available, across checking accounts and cards. An audit checks it against your bank.
 - **Quick entry on a phone.** Put it on the home screen, and it opens like an app.
+- **The whole picture on a computer.** A wide window shows the month and the year together, and a table of transactions to sort and filter.
 - **Expected transactions** for rent, subscriptions and paychecks, so you can see where the month will end.
 - **Yours to keep.** The data is one SQLite file on your server, with weekly backups and CSV export.
 

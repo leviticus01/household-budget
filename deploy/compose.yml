@@ -4,7 +4,7 @@ name: household-budget
 
 services:
   app:
-    image: ${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}:${BUDGET_VERSION:-1}
+    image: ${BUDGET_IMAGE:-ghcr.io/leviticus01/household-budget}:${BUDGET_VERSION:-2}
     restart: unless-stopped
     environment:
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}

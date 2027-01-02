@@ -13,6 +13,8 @@ What changed. **Changes the database** means: back up.
 
 **Changes the database** (migration \`0020\`).
 
+**To update from 1.x:** set something.
+
 ### Added
 
 - Tap **More**, then see [the plan](plan.md).
@@ -62,4 +64,12 @@ it('can read every version in the real changelog', () => {
 		}
 	}
 	expect(JSON.stringify(releases)).not.toMatch(/\*\*|\]\(|`/);
+});
+
+it('has servers follow this major version', () => {
+	const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+	for (const file of ['install.sh', 'compose.yml', 'compose.caddy.yml']) {
+		const followed = /\$\{BUDGET_VERSION:-(\d+)\}/.exec(readFileSync(`deploy/${file}`, 'utf8'));
+		expect(followed?.[1], file).toBe(version.split('.')[0]);
+	}
 });

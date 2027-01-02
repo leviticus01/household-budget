@@ -23,7 +23,18 @@ sudo ./update.sh
 
 It backs up, downloads the newest version and restarts the app. If the backup or the download fails, it changes nothing. [CHANGELOG.md](../CHANGELOG.md) says what is new, and so does **What's new** in Menu.
 
-Updates stay within one major version, such as 1.x. A new major version needs something done by hand, which its notes explain.
+Updates stay within one major version, such as 2.x.
+
+### Move to a new major version
+
+1. Read its notes in the [changelog](../CHANGELOG.md), in case it needs anything else done by hand.
+2. Set `BUDGET_VERSION` in `.env` to its first number, such as `2`. This changes it from `1`:
+
+   ```sh
+   sudo sed -i 's/^BUDGET_VERSION=1$/BUDGET_VERSION=2/' .env
+   ```
+
+3. Run `sudo ./update.sh`.
 
 ### Go back to an earlier version
 
@@ -31,7 +42,7 @@ Updates stay within one major version, such as 1.x. A new major version needs so
 2. If the changelog says that a version since then **changes the database**, or you aren't sure, [restore](#restore) the backup that the update made. An older version doesn't notice a newer database, and may go wrong. Anything entered since that backup is lost.
 3. Otherwise, run `sudo docker compose up -d --wait`.
 
-Set `BUDGET_VERSION` back to `1` to get updates again.
+Set `BUDGET_VERSION` back to the first number of the version, such as `2`, to get updates again.
 
 ## People
 

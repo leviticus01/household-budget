@@ -1,6 +1,6 @@
 // Makes the README's pictures, with invented data for this year: npm run screenshots
 // Build the app first. It uses a temporary database and its own port.
-import { chromium, devices } from '@playwright/test';
+import { chromium, devices, type BrowserContextOptions } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -182,23 +182,30 @@ try {
 			break;
 		await new Promise((resolve) => setTimeout(resolve, 200));
 	}
-	const context = await browser.newContext({
-		...devices['Pixel 7'],
-		viewport: { width: 390, height: 800 },
-		deviceScaleFactor: 2,
-		colorScheme: 'light'
-	});
-	const page = await context.newPage();
-	await page.clock.setFixedTime(TODAY);
-	await page.goto(`${ADDRESS}/login`);
-	await page.getByLabel('Username').fill(casey.username);
-	await page.getByLabel('Password').fill(casey.password);
-	await page.getByRole('button', { name: 'Sign in' }).click();
-	await page.getByRole('button', { name: 'Sign out' }).waitFor();
-	for (const name of ['month', 'transactions', 'year']) {
-		await page.goto(`${ADDRESS}/${name}`, { waitUntil: 'networkidle' });
-		await page.screenshot({ path: `docs/images/${name}.png` });
-	}
+	const take = async (options: BrowserContextOptions, names: string[]) => {
+		const context = await browser.newContext({
+			...options,
+			deviceScaleFactor: 2,
+			colorScheme: 'light'
+		});
+		const page = await context.newPage();
+		await page.clock.setFixedTime(TODAY);
+		await page.goto(`${ADDRESS}/login`);
+		await page.getByLabel('Username').fill(casey.username);
+		await page.getByLabel('Password').fill(casey.password);
+		await page.getByRole('button', { name: 'Sign in' }).click();
+		await page.getByRole('button', { name: 'Sign out' }).waitFor();
+		for (const name of names) {
+			await page.goto(`${ADDRESS}/${name}`, { waitUntil: 'networkidle' });
+			await page.screenshot({ path: `docs/images/${name}.png` });
+		}
+	};
+	await take({ ...devices['Pixel 7'], viewport: { width: 390, height: 800 } }, [
+		'month',
+		'transactions',
+		'year'
+	]);
+	await take({ viewport: { width: 1440, height: 900 } }, ['overview']);
 } finally {
 	await browser.close();
 	app.kill();

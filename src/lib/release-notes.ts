@@ -13,6 +13,8 @@ export interface Release {
 	groups: { title: string; notes: Phrase[] }[];
 }
 
+const FOR_INSTALLING = ['**Changes the database**', '**To update from'];
+
 /** Splits on `**`, and leaves only the words of links and code. */
 function readPhrase(markdown: string): Phrase {
 	return markdown
@@ -24,8 +26,8 @@ function readPhrase(markdown: string): Phrase {
 }
 
 /**
- * Reads the versions in CHANGELOG.md, newest first. It leaves out the introduction, and the line
- * about database changes, which is for whoever installs the version.
+ * Reads the versions in CHANGELOG.md, newest first. It leaves out the introduction, and the lines
+ * about database changes and how to update, which are for whoever installs the version.
  */
 export function readReleases(changelog: string): Release[] {
 	const releases: Release[] = [];
@@ -34,7 +36,7 @@ export function readReleases(changelog: string): Release[] {
 		const release = releases.at(-1);
 		if (heading) {
 			releases.push({ version: heading[1], day: formatDay(heading[2]), about: [], groups: [] });
-		} else if (!release || !line || line.startsWith('**Changes the database**')) {
+		} else if (!release || !line || FOR_INSTALLING.some((start) => line.startsWith(start))) {
 			continue;
 		} else if (line.startsWith('### ')) {
 			release.groups.push({ title: line.slice(4), notes: [] });
