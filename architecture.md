@@ -306,6 +306,23 @@ Shelved by the owner on 2026-12-29, for the time being. Don't work on it unless 
 - Reconsider the 8-character password minimum, and add two-step sign-in. Two-step sign-in is essential if the port is opened directly.
 - Have a routine for security updates, and a way to notice repeated failed sign-ins.
 
+### Not planned: an MCP server for assistants
+
+Shelved by the owner on 2027-01-02, because it needs a public address. The idea was to enter transactions by talking to Claude or Gemini. Don't work on it unless the owner brings it back. What was found then, to check again first:
+
+- Both call MCP servers from their own clouds, so the VPN on a phone doesn't help. Claude needs port 443, and its tunnel for private servers isn't offered on personal plans.
+- Voice was unproven. Claude's help says connected tools work by voice, but users reported custom ones missing or incomplete. Google's help didn't mention voice. Test this first, with a throwaway server and invented data, away from any real server.
+- Claude accepts an API key or OAuth. Gemini appears to need OAuth, which is the largest single piece of work.
+
+The design suggested, not decided:
+
+- **One door:** a Cloudflare Tunnel on a second hostname that forwards only `/mcp`, off by default, with everything else still private. The app must not trust the forwarded address there, or the sign-in limit could be got around. Cloudflare can see the traffic, and the assistant sees account and category names and whatever is entered.
+- **Keys:** one or more for each person, made in Menu after entering the password, stored only as a hash, valid only for `/mcp`, and left out of the database download.
+- **Four tools:** list the choices, add a transaction, list recent entries, and undo the last one. Saving goes through `services/transactions.ts`, and a likely duplicate is refused unless confirmed.
+- **Marking entries:** in a table of their own. A new value for `source` would mean rebuilding `transactions`.
+
+Without a public address, an iPhone Shortcut could send dictated text to the app over the VPN. That isn't planned either.
+
 ## 8. Deployment
 
 Development is on a Mac, where `npm run dev` always uses `./data/dev`. Production is any Ubuntu server, Intel or ARM.
