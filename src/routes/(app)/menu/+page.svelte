@@ -55,6 +55,11 @@
 			name: 'User',
 			about: 'Change your password',
 			href: resolve('/(app)/menu/user')
+		},
+		{
+			name: 'Export database',
+			about: 'Download a copy of the whole budget',
+			href: resolve('/(app)/menu/export')
 		}
 	];
 	const about: Link[] = $derived([

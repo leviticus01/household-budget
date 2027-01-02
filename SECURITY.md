@@ -12,7 +12,9 @@ The app is made for a private network: Tailscale, or your home network and a VPN
 - The container runs without root, extra privileges or a writable file system, apart from its data and backups.
 - It sends nothing to anyone. The server downloads new versions only when you run the update.
 
-The database and its backups aren't encrypted. Anyone with administrator access to the server can read them, and everyone who can sign in sees the whole budget.
+**Export database** asks for the password again, and the file it downloads holds no passwords or sessions.
+
+The database, its backups and exported copies aren't encrypted. Anyone with administrator access to the server can read them, and everyone who can sign in sees the whole budget.
 
 ## Supported versions
 

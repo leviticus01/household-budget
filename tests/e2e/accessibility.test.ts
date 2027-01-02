@@ -31,6 +31,8 @@ const SCREENS = [
 	'/menu/expected?add=1',
 	'/menu/display',
 	'/menu/user',
+	'/menu/export',
+	'/menu/export?problem=password',
 	'/menu/whats-new'
 ];
 

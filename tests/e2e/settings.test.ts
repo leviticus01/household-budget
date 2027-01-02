@@ -56,7 +56,7 @@ test('Menu opens from the bottom bar, and every page fits a narrow phone', async
 	for (const [name, items] of [
 		['Budget', ['Audits', 'Expected Transactions']],
 		['Manage', ['Accounts', 'Categories', 'Plan Budget Amounts']],
-		['Settings', ['Display', 'User']],
+		['Settings', ['Display', 'User', 'Export database']],
 		['About', ["What's new", 'User guide']]
 	] as const) {
 		await expect(group(page, name).getByRole('link')).toHaveText(
@@ -75,6 +75,7 @@ test('Menu opens from the bottom bar, and every page fits a narrow phone', async
 		['Audits', 'Audits'],
 		['Display', 'Display'],
 		['User', 'User'],
+		['Export database', 'Export database'],
 		["What's new", "What's new"]
 	] as const) {
 		// The first, because "User guide" also starts with "User"
@@ -98,6 +99,7 @@ test('menu pages need sign-in', async ({ page }) => {
 		'/display',
 		'/expected',
 		'/user',
+		'/export',
 		'/whats-new'
 	]) {
 		await page.goto(`/menu${path}`);
@@ -644,6 +646,45 @@ test('changing a password signs out other devices', async ({ page, browser }) =>
 	await expect(other.getByRole('alert')).toHaveText('Wrong username or password.');
 	await signIn(other, { ...pat, password: next });
 	await other.close();
+});
+
+test('the database is downloaded after entering the password', async ({ page, browser }) => {
+	const post = (from: Page, password: string) =>
+		from.request.post('/export/database', {
+			form: { password },
+			headers: { origin: new URL(page.url()).origin },
+			maxRedirects: 0
+		});
+	await page.goto('/login');
+	// Nobody signed out gets it, and no address opens it without the password
+	expect((await post(page, robin.password)).headers().location).toBe('/login');
+	await signIn(page, robin);
+	expect((await page.request.get('/export/database')).status()).toBe(405);
+
+	await page.goto('/menu/export');
+	await field(page, 'Your password').fill('wrong password');
+	await page.getByRole('button', { name: 'Download' }).click();
+	await expect(page.getByRole('alert')).toHaveText('That is not your password.');
+
+	await field(page, 'Your password').fill(robin.password);
+	const started = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download' }).click();
+	const download = await started;
+	expect(download.suggestedFilename()).toMatch(/^household-budget-\d{4}-\d\d-\d\d\.db$/);
+	const file = readFileSync(await download.path());
+	expect(file.subarray(0, 15).toString()).toBe('SQLite format 3');
+	expect(file.includes('Robin')).toBe(true);
+	await expect(field(page, 'Your password')).toHaveValue('');
+
+	// It works before scripts load, or without them
+	const plain = await browser.newPage({ javaScriptEnabled: false });
+	await signIn(plain, robin);
+	await plain.goto('/menu/export');
+	await field(plain, 'Your password').fill(robin.password);
+	const again = plain.waitForEvent('download');
+	await plain.getByRole('button', { name: 'Download' }).click();
+	expect((await again).suggestedFilename()).toMatch(/\.db$/);
+	await plain.close();
 });
 
 test('settings forms keep what was typed before scripts load', async ({ page }) => {

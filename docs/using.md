@@ -132,5 +132,6 @@ It has four groups: **Budget**, **Manage**, **Settings** and **About**. The vers
   - **Count Reimbursable switch**: while it is hidden, Reimbursable always counts in the surplus.
   - **Added by**: the name on each transaction.
 - **User** is where you change your password.
+- **Export database** downloads a copy of the whole budget as one file, after you enter your password. Anyone who has the file can read your finances, so keep it private. It doesn't hold anyone's password. To put it back, see [Restore](maintenance.md#restore). It doesn't replace the server's own backups.
 - **Display** and **User** affect only you. Everything under **Budget** and **Manage** is shared, except the switch that shows expected transactions.
 - **What's new** lists what each version changed. **User guide** opens this guide on GitHub, which needs the internet.

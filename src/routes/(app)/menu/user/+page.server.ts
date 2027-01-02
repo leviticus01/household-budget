@@ -2,12 +2,10 @@ import { fail, redirect } from '@sveltejs/kit';
 import { SESSION_SECRET } from '$app/env/private';
 import { changePassword } from '#lib/server/auth/change-password.ts';
 import { readSessionCookie } from '#lib/server/auth/cookie.ts';
-import { LoginLimit } from '#lib/server/auth/login-limit.ts';
+import { confirmLimit } from '#lib/server/auth/confirm-password.ts';
 import { db } from '#lib/server/db/index.ts';
 import { textField } from '#lib/server/form-data.ts';
 import type { Actions, PageServerLoad } from './$types';
-
-const limit = new LoginLimit();
 
 export const load: PageServerLoad = ({ locals }) => {
 	if (!locals.user) redirect(303, '/login');
@@ -20,7 +18,7 @@ export const actions = {
 		if (!locals.user || !token) redirect(303, '/login');
 		const form = await request.formData();
 		const result = await changePassword(
-			{ db, limit, secret: SESSION_SECRET },
+			{ db, limit: confirmLimit, secret: SESSION_SECRET },
 			{
 				userId: locals.user.id,
 				token,

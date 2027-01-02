@@ -52,7 +52,8 @@
 			id: 'menu-settings',
 			items: [
 				{ name: 'Display', path: DISPLAY },
-				{ name: 'User', path: resolve('/(app)/menu/user') }
+				{ name: 'User', path: resolve('/(app)/menu/user') },
+				{ name: 'Export database', path: resolve('/(app)/menu/export') }
 			]
 		}
 	];

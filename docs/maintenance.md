@@ -85,6 +85,8 @@ The installer offers to do this every Sunday at 3:00, from `/etc/cron.d/househol
 
   Then fetch it from the other computer: `scp 'USER@SERVER:budget-*.db' .`
 
+  Without a terminal, **Menu**, then **Export database**, downloads a copy to the device you are using. It holds everything except passwords.
+
 ## Restore
 
 1. List the backups with `sudo ls backups`, and choose one.
@@ -103,6 +105,8 @@ The installer offers to do this every Sunday at 3:00, from `/etc/cron.d/househol
    sudo install -m 600 -o 1000 -g 1000 backups/budget-2027-01-05T083000Z.db data/budget.db
    sudo docker compose up -d --wait
    ```
+
+   To restore a file from **Export database**, copy it to the server and use its path instead. Passwords aren't in it, so then set one for each person: `sudo docker compose exec app npm run user:password`.
 
 5. Check the figures, then delete the `replaced` folder with `sudo rm -r replaced`.
 

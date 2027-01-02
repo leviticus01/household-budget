@@ -21,7 +21,7 @@ The figures are invented.
 - **Quick entry on a phone.** Put it on the home screen, and it opens like an app.
 - **The whole picture on a computer.** A wide window shows the month and the year together, and a table of transactions to sort and filter.
 - **Expected transactions** for rent, subscriptions and paychecks, so you can see where the month will end.
-- **Yours to keep.** The data is one SQLite file on your server, with weekly backups and CSV export.
+- **Yours to keep.** The data is one SQLite file on your server, with weekly backups, and exports of the transactions as CSV or of the whole database.
 
 It doesn't connect to banks, import statements, or work offline, and it shows US dollars only.
 

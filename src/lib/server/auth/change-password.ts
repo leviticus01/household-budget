@@ -2,7 +2,8 @@ import { and, eq, ne } from 'drizzle-orm';
 import type { Db } from '../db/connection.ts';
 import { sessions, users } from '../db/schema.ts';
 import type { LoginLimit } from './login-limit.ts';
-import { hashPassword, passwordProblem, verifyPassword } from './passwords.ts';
+import { confirmPassword } from './confirm-password.ts';
+import { hashPassword, passwordProblem } from './passwords.ts';
 import { hashToken } from './sessions.ts';
 import { findUser } from './users.ts';
 
@@ -42,14 +43,17 @@ export async function changePassword(
 	}
 	if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-	const key = String(userId);
-	const blockedUntil = limit.start(key, address, now());
-	if (blockedUntil) return { ok: false, errors: {}, blockedUntil };
-	const user = db.select().from(users).where(eq(users.id, userId)).get();
-	if (!user || !(await verifyPassword(user.passwordHash, currentPassword))) {
+	const confirmed = await confirmPassword(
+		{ db, limit },
+		{ userId, password: currentPassword, address },
+		now()
+	);
+	if (!confirmed.ok) {
+		if (confirmed.blockedUntil) {
+			return { ok: false, errors: {}, blockedUntil: confirmed.blockedUntil };
+		}
 		return { ok: false, errors: { currentPassword: 'That is not your current password.' } };
 	}
-	limit.succeeded(key, address);
 
 	const passwordHash = await hashPassword(newPassword);
 	db.transaction((tx) => {

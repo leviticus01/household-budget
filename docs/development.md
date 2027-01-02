@@ -23,7 +23,7 @@ npm run dev
 
 Open <http://localhost:5173>. The data is in `data/dev`, whatever `.env` says. To start over, stop the server and delete that folder.
 
-If you also run the app for your own household, `npm run dev:load -- path/to/backup.db` replaces the development data with a copy of a backup. `data/dev` then holds your real finances, so keep it private.
+If you also run the app for your own household, `npm run dev:load -- path/to/backup.db` replaces the development data with a copy of a backup. `data/dev` then holds your real finances, so keep it private. A file from **Export database** works too, but has no passwords: run `npm run dev:user:password` afterwards.
 
 ## Test
 
