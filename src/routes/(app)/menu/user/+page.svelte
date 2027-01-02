@@ -5,7 +5,7 @@
 	import { FormSave } from '#lib/components/form-save.svelte.ts';
 	import Notice from '#lib/components/Notice.svelte';
 	import MenuHeading from '#lib/components/MenuHeading.svelte';
-	import { cardClass, inputClass, primaryButtonClass } from '#lib/components/styles.ts';
+	import { cardClass, settingsInputClass, settingsButtonClass } from '#lib/components/styles.ts';
 	import { pageTitle } from '#lib/page-title.ts';
 	import type { PageProps } from './$types';
 
@@ -34,10 +34,10 @@
 
 <form
 	method="POST"
-	class="{cardClass} flex flex-col gap-4 p-4"
+	class="{cardClass} flex flex-col gap-4 p-4 lg:gap-3 lg:p-3"
 	{@attach fromAction(enhance, () => save.submit)}
 >
-	<h2 class="text-lg font-medium">Password</h2>
+	<h2 class="text-lg font-medium lg:text-base">Password</h2>
 	<!-- Tells password managers whose password this is -->
 	<input type="text" autocomplete="username" value={data.username} readonly hidden />
 	<Field label="Current password" error={form?.errors?.currentPassword}>
@@ -49,7 +49,7 @@
 				bind:value={currentPassword}
 				required
 				autocomplete="current-password"
-				class={inputClass}
+				class={settingsInputClass}
 			/>
 		{/snippet}
 	</Field>
@@ -62,7 +62,7 @@
 				bind:value={newPassword}
 				required
 				autocomplete="new-password"
-				class={inputClass}
+				class={settingsInputClass}
 			/>
 		{/snippet}
 	</Field>
@@ -75,14 +75,14 @@
 				bind:value={repeatedPassword}
 				required
 				autocomplete="new-password"
-				class={inputClass}
+				class={settingsInputClass}
 			/>
 		{/snippet}
 	</Field>
 	<p class="text-sm text-stone-600 dark:text-stone-400">
 		At least 8 characters. Changing it signs you out everywhere except here.
 	</p>
-	<button disabled={save.submitting} class={primaryButtonClass}>
+	<button disabled={save.submitting} class={settingsButtonClass}>
 		{save.submitting ? 'Changing…' : 'Change password'}
 	</button>
 </form>

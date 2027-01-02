@@ -70,7 +70,7 @@
 {/if}
 
 {#each groups as { title, categories } (title)}
-	<SettingsGroup {title} {isCompact}>
+	<SettingsGroup {title} isNested={isCompact}>
 		{#each categories as category (category.id)}
 			{const isOpen = $derived(category.id === editingId)}
 			<SettingsRow
@@ -83,7 +83,6 @@
 					: []}
 				href={isOpen ? place.href : place.editHref(category.id)}
 				{isOpen}
-				{isCompact}
 			>
 				<CategoryForm
 					action="{place.action}update"

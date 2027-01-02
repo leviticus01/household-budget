@@ -83,7 +83,7 @@
 {/if}
 
 {#each groups as { title, accounts } (title)}
-	<SettingsGroup {title} {isCompact}>
+	<SettingsGroup {title} isNested={isCompact}>
 		{#each accounts as account (account.id)}
 			{const isOpen = $derived(account.id === editingId)}
 			<SettingsRow
@@ -92,7 +92,6 @@
 				details={[detailText(account)]}
 				href={isOpen ? place.href : place.editHref(account.id)}
 				{isOpen}
-				{isCompact}
 			>
 				<AccountForm
 					action="{place.action}update"

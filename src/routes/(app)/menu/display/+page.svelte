@@ -6,7 +6,7 @@
 	import { FormSave } from '#lib/components/form-save.svelte.ts';
 	import Notice from '#lib/components/Notice.svelte';
 	import MenuHeading from '#lib/components/MenuHeading.svelte';
-	import { cardClass, inputClass, primaryButtonClass } from '#lib/components/styles.ts';
+	import { cardClass, settingsInputClass, settingsButtonClass } from '#lib/components/styles.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import {
 		PAGE_SECTIONS,
@@ -75,7 +75,7 @@
 
 <form
 	method="POST"
-	class="{cardClass} flex flex-col gap-5 p-4"
+	class="{cardClass} flex flex-col gap-5 p-4 lg:gap-3 lg:p-3"
 	{@attach fromAction(enhance, () => save.submit)}
 >
 	<Field label="Theme">
@@ -85,7 +85,7 @@
 				name="theme"
 				bind:value={theme}
 				defaultValue={start.theme}
-				class={inputClass}
+				class={settingsInputClass}
 			>
 				{#each Object.entries(THEMES) as [value, label] (value)}
 					<option {value}>{label}</option>
@@ -100,7 +100,7 @@
 				name="homeScreen"
 				bind:value={homeScreen}
 				defaultValue={start.homeScreen}
-				class={inputClass}
+				class={settingsInputClass}
 			>
 				{#each Object.entries(HOME_SCREENS) as [value, { title }] (value)}
 					<option {value}>{title}</option>
@@ -108,7 +108,7 @@
 			</select>
 		{/snippet}
 	</Field>
-	<p class="-mt-4 text-sm text-stone-600 dark:text-stone-400">
+	<p class="-mt-4 text-sm text-stone-600 lg:-mt-2 lg:text-[0.8125rem] dark:text-stone-400">
 		In a wide window, Month and Year both open Overview.
 	</p>
 	<Field label="Show expenses as">
@@ -118,7 +118,7 @@
 				name="expenseFigure"
 				bind:value={expenseFigure}
 				defaultValue={start.expenseFigure}
-				class={inputClass}
+				class={settingsInputClass}
 			>
 				{#each Object.entries(EXPENSE_FIGURES) as [value, label] (value)}
 					<option {value}>{label}</option>
@@ -126,15 +126,17 @@
 			</select>
 		{/snippet}
 	</Field>
-	<p class="-mt-4 text-sm text-stone-600 dark:text-stone-400">
+	<p class="-mt-4 text-sm text-stone-600 lg:-mt-2 lg:text-[0.8125rem] dark:text-stone-400">
 		This, and the cards that start open, are for the Month and Year pages. Overview, in a wide
 		window, always shows all of it.
 	</p>
 	{#snippet switchGroup(title: string, switches: Snippet)}
-		<fieldset class="border-t border-stone-200 pt-4 dark:border-stone-800">
+		<fieldset class="border-t border-stone-200 pt-4 lg:pt-3 dark:border-stone-800">
 			<legend class="sr-only">{title}</legend>
-			<p aria-hidden="true" class="mb-3 text-sm text-stone-600 dark:text-stone-400">{title}</p>
-			<div class="flex flex-col gap-4">{@render switches()}</div>
+			<p aria-hidden="true" class="mb-3 text-sm text-stone-600 lg:mb-2 dark:text-stone-400">
+				{title}
+			</p>
+			<div class="flex flex-col gap-4 lg:gap-2">{@render switches()}</div>
 		</fieldset>
 	{/snippet}
 	{#snippet showSwitches()}
@@ -159,7 +161,7 @@
 	{@render switchGroup('Show', showSwitches)}
 	{@render switchGroup('Cards that start open on the month page', monthSwitches)}
 	{@render switchGroup('Cards that start open on the year page', yearSwitches)}
-	<button disabled={save.submitting} class={primaryButtonClass}>
+	<button disabled={save.submitting} class={settingsButtonClass}>
 		{save.submitting ? 'Saving…' : 'Save'}
 	</button>
 </form>

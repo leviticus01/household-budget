@@ -118,7 +118,7 @@
 	<form
 		method="POST"
 		action="?year={data.year}&/copy"
-		class="{cardClass} flex flex-col gap-3 p-4"
+		class="{cardClass} flex flex-col gap-3 p-4 lg:p-3"
 		{@attach fromAction(enhance, () => copy.submit)}
 	>
 		<p class="text-sm text-stone-600 dark:text-stone-400">
@@ -133,9 +133,9 @@
 {/if}
 
 {#if data.rows.length > 0}
-	<section aria-labelledby="totals" class="{cardClass} p-4">
-		<h2 id="totals" class="text-lg font-medium">Totals</h2>
-		<table class="mt-2 w-full tabular-nums">
+	<section aria-labelledby="totals" class="{cardClass} p-4 lg:px-3 lg:py-2">
+		<h2 id="totals" class="text-lg font-medium lg:text-sm lg:font-semibold">Totals</h2>
+		<table class="mt-2 w-full tabular-nums lg:mt-0 lg:text-sm">
 			<thead class="text-sm text-stone-600 dark:text-stone-400">
 				<tr>
 					<td></td>

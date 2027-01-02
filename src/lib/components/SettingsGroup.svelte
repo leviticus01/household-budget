@@ -4,23 +4,21 @@
 
 	interface Props {
 		title: string;
-		/** On desktop, in a section with its own heading. */
-		isCompact?: boolean;
+		/** Whether it is in a section with its own heading. */
+		isNested?: boolean;
 		/** `SettingsRow`s. */
 		children: Snippet;
 	}
 
-	let { title, isCompact = false, children }: Props = $props();
+	let { title, isNested = false, children }: Props = $props();
 	const id = $props.id();
 </script>
 
 <section aria-labelledby={id}>
 	<svelte:element
-		this={isCompact ? 'h3' : 'h2'}
+		this={isNested ? 'h3' : 'h2'}
 		{id}
-		class={isCompact
-			? 'mb-1 text-sm font-semibold text-stone-600 dark:text-stone-400'
-			: 'mb-2 text-lg font-medium'}
+		class="mb-2 text-lg font-medium lg:mb-1 lg:text-sm lg:font-semibold lg:text-stone-600 dark:lg:text-stone-400"
 	>
 		{title}
 	</svelte:element>

@@ -19,6 +19,12 @@ export const alertClass =
 export const subheadingClass =
 	'bg-stone-100 px-4 py-2 text-sm font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300';
 
+// Lower on desktop, for the settings pages
+
+export const settingsInputClass = `${inputClass} lg:min-h-9 lg:text-sm`;
+
+export const settingsButtonClass = `${primaryButtonClass} lg:min-h-9 lg:text-sm`;
+
 // Smaller ones, for the desktop layout's tables. Nobody taps these on a phone.
 
 export const compactInputClass =

@@ -258,7 +258,7 @@ The Menu pages on desktop, decided by the owner on 2027-01-01:
 - **Accounts & Categories (`/menu/accounts-categories`)** has both lists side by side, each with its own Add button and messages. The phone's two addresses lead to it in a wide window, but only on the way in, so that a window that grows never loses what was typed.
 - **Expected Transactions** is a table, soonest first and the finished ones last. Adding and editing happen in the side panel, with the same care for unsaved changes as a transaction.
 - **Audits** keeps the list beside the open audit, which starts as the newest. In a new audit, the comparison and the decision stay in view beside the steps.
-- Plan Budget Amounts, Display, User and What's new are the phone's pages.
+- Plan Budget Amounts, Display, User and What's new are the phone's pages. The first three have lower rows, fields and switches, to match the rest of the desktop layout.
 
 A cookie, `wide`, says whether the browser's window last had the desktop layout, so that the server can build the right one. A browser's first visit may show the phone layout for a moment.
 
