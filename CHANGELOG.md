@@ -12,6 +12,19 @@ Before 1.0.0, a minor version may also need something done by hand. It says so h
 
 **Changes the database** means: going back to an earlier version needs the backup that `update.sh` makes first.
 
+## 2.1.0 (2027-01-02)
+
+The database doesn't change.
+
+### Added
+
+- **Undo**: after you add, edit, delete or tick a transaction, a banner says so for about 10 seconds and offers to undo it, even from another page. It also works for expected transactions you create, mark or discard. If someone has changed the same transaction since, it changes nothing and says so.
+- **Export database**, under **Settings** in the menu, downloads a copy of the whole budget after you enter your password. Anyone who has the file can read your finances, so keep it private. Passwords are left out: after restoring it, each person needs a new one. Keep the server's own backups too.
+
+### Changed
+
+- **Menu** on a phone has the same headers as on a computer: **Budget**, **Manage** and **Settings**, with **About** below them.
+
 ## 2.0.0 (2027-01-01)
 
 The app has a new layout for computers. Phones keep theirs. The database doesn't change.
