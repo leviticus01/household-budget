@@ -128,7 +128,7 @@
 </header>
 
 <div class="lg:flex">
-	<SideMenu {places} version={data.version} />
+	<SideMenu {places} version={data.version} preferences={data.preferences} />
 	<main
 		class={[
 			'mx-auto flex max-w-2xl min-w-0 flex-col gap-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:mx-0 lg:flex-1 lg:pt-6 lg:pb-10',

@@ -30,11 +30,11 @@ export const SHOW_SWITCHES = {
 	},
 	showRearrange: {
 		label: 'Rearrange button',
-		help: 'On the month and year pages, and Overview. Hiding it keeps the order you chose.'
+		help: 'On the month and year pages. Hiding it keeps the order you chose.'
 	},
 	showReimbursableSwitch: {
 		label: 'Count Reimbursable switch',
-		help: 'Under Reimbursable on the month page and Overview. When hidden, Reimbursable always counts in the surplus.'
+		help: 'Under Reimbursable on the month page. When hidden, Reimbursable always counts in the surplus.'
 	},
 	showAddedBy: {
 		label: 'Added by',

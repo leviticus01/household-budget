@@ -35,12 +35,34 @@ export function getPreferences(db: Db, userId: number): Preferences {
 	return saved ?? DEFAULT_PREFERENCES;
 }
 
-/** Saves whether Reimbursable counts in the surplus for one person. */
+/**
+ * Saves whether Reimbursable counts in the surplus for one person. The desktop's menu always has
+ * this switch, but the phone's can be hidden, and then it always counts. Leaving it out shows the
+ * phone's switch again, so that both have the same surplus and say why.
+ */
 export function saveCountReimbursable(db: Db, userId: number, countReimbursable: boolean): void {
+	const set = countReimbursable
+		? { countReimbursable }
+		: { countReimbursable, showReimbursableSwitch: true };
 	db.insert(userPreferences)
-		.values({ ...DEFAULT_PREFERENCES, userId, countReimbursable })
-		.onConflictDoUpdate({ target: userPreferences.userId, set: { countReimbursable } })
+		.values({ ...DEFAULT_PREFERENCES, userId, ...set })
+		.onConflictDoUpdate({ target: userPreferences.userId, set })
 		.run();
+}
+
+/** What the desktop's menu can show or hide without opening Display. */
+const QUICK_SWITCHES = ['showCharts', 'showExtraStats', 'showAddedBy'] as const;
+
+/** Saves one of those switches. Returns false for any other. */
+export function saveQuickSwitch(db: Db, userId: number, name: string, isOn: boolean): boolean {
+	const found = QUICK_SWITCHES.find((quick) => quick === name);
+	if (!found) return false;
+	const set = { [found]: isOn };
+	db.insert(userPreferences)
+		.values({ ...DEFAULT_PREFERENCES, userId, ...set })
+		.onConflictDoUpdate({ target: userPreferences.userId, set })
+		.run();
+	return true;
 }
 
 /** Saves whether one person sees expected transactions. */

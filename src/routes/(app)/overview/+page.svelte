@@ -1,20 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { untrack } from 'svelte';
 	import ArrangeCategories from '#lib/components/ArrangeCategories.svelte';
 	import ArrangeHeading from '#lib/components/ArrangeHeading.svelte';
 	import IncomeExpensesChart from '#lib/components/IncomeExpensesChart.svelte';
 	import MonthPicker from '#lib/components/MonthPicker.svelte';
 	import OverviewTable from '#lib/components/OverviewTable.svelte';
 	import RunningTotal from '#lib/components/RunningTotal.svelte';
-	import SavedSwitch from '#lib/components/SavedSwitch.svelte';
 	import SpendingPie from '#lib/components/SpendingPie.svelte';
 	import { cardClass } from '#lib/components/styles.ts';
 	import { formatMonth, monthText } from '#lib/domain/dates.ts';
 	import { formatCents, sum } from '#lib/domain/money.ts';
 	import { formatPercentage, spendingSlices, surplusOf } from '#lib/domain/month.ts';
 	import { countsReimbursable } from '#lib/domain/preferences.ts';
-	import { isReimbursable } from '#lib/domain/transactions.ts';
 	import type { Category } from '#lib/domain/types.ts';
 	import type { YearToDate } from '#lib/domain/year.ts';
 	import { pageTitle } from '#lib/page-title.ts';
@@ -28,9 +25,7 @@
 	const yearSummary = $derived(data.yearSummary);
 	const preferences = $derived(data.preferences);
 
-	// Changes the figures at once, without waiting for the choice to be saved
-	let countReimbursable = $state(untrack(() => data.preferences.countReimbursable));
-	const isCounted = $derived(countsReimbursable({ ...preferences, countReimbursable }));
+	const isCounted = $derived(countsReimbursable(preferences));
 	const surplusCents = $derived(surplusOf(summary, isCounted));
 	const expectedSurplusCents = $derived(
 		data.expected?.hasOpen ? surplusOf(data.expected.summary, isCounted) : null
@@ -100,21 +95,11 @@
 	{/if}
 {/snippet}
 
-{#snippet reimbursableSwitch()}
-	<SavedSwitch
-		action="?month={data.month}&/countReimbursable"
-		name="countReimbursable"
-		label="Count Reimbursable"
-		help="Money out lowers the surplus, and money back raises it."
-		buttonText="Update surplus"
-		bind:checked={countReimbursable}
-	/>
-{/snippet}
-
+<!-- Rearranging starts from Display in the menu, and can end here too -->
 <ArrangeHeading
 	title="Overview"
 	href="{PAGE}?month={data.month}"
-	canArrange={preferences.showRearrange}
+	canArrange={data.isArranging}
 	isArranging={data.isArranging}
 	help="Drag a category by its handle. The arrow keys work on a handle too. Only you see this order, on your phone as well."
 >
@@ -232,10 +217,6 @@
 					expected={data.expected?.summary}
 					expectedYear={data.expectedYear?.summary}
 					showShare={preferences.showExtraStats}
-					reimbursableSwitch={preferences.showReimbursableSwitch &&
-					summary.uncounted.some((r) => isReimbursable(r.category))
-						? reimbursableSwitch
-						: undefined}
 				/>
 				<section aria-labelledby="monthly" class="{cardClass} overflow-hidden">
 					<h2 id="monthly" class="px-3 py-2 font-medium">Monthly summary, {data.year}</h2>

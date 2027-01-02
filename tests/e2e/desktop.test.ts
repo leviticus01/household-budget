@@ -479,6 +479,14 @@ test('Overview shows the month beside the year, and opens what is behind a figur
 	await expect.poll(() => descriptions(page)).toEqual(['Overview September', 'Overview August']);
 });
 
+/** Opens the quick choices under Display in the menu. */
+async function openChoices(page: Page) {
+	await menu(page).getByRole('button', { name: 'Quick display choices' }).click();
+	const choices = menu(page).getByRole('group', { name: 'Quick display choices' });
+	await expect(choices).toBeVisible();
+	return choices;
+}
+
 test('the starting balance and the Reimbursable switch work in Overview', async ({ page }) => {
 	await signIn(page, max);
 	await page.goto('/overview?month=2033-10');
@@ -502,15 +510,18 @@ test('the starting balance and the Reimbursable switch work in Overview', async 
 	await expect(page).toHaveURL(/\/overview\?month=2033-10/);
 	await expect(total).toContainText('$460');
 
+	await expect(page.getByRole('switch')).toHaveCount(0);
+	const choices = await openChoices(page);
 	const saved = page.waitForResponse((r) => r.request().method() === 'POST');
-	await page.getByRole('switch', { name: 'Count Reimbursable' }).click();
+	await choices.getByRole('switch', { name: 'Count Reimbursable' }).click();
 	await saved;
 	await expect(total).toContainText('$500');
 	await expect(surplus).toContainText('$0');
 	await page.reload();
 	await expect(surplus).toContainText('$0');
 	await page.waitForLoadState('networkidle');
-	await page.getByRole('switch', { name: 'Count Reimbursable' }).click();
+	await openChoices(page);
+	await choices.getByRole('switch', { name: 'Count Reimbursable' }).click();
 	await expect(surplus).toContainText('-$40');
 
 	// Leaves no balance behind for other months
@@ -523,7 +534,13 @@ test('categories are rearranged in Overview, and nothing else is', async ({ page
 	await signIn(page, max);
 	await page.goto('/overview?month=2033-11');
 	await page.waitForLoadState('networkidle');
-	await page.getByRole('link', { name: 'Rearrange' }).click();
+	// It starts from the menu, on any page, at the month that was shown
+	await menu(page).getByRole('link', { name: 'Accounts & Categories' }).click();
+	await expect(page).toHaveURL('/menu/accounts-categories');
+	const choices = await openChoices(page);
+	await choices.getByRole('link', { name: 'Rearrange categories' }).click();
+	await expect(page).toHaveURL('/overview?month=2033-11&arrange=1');
+	await expect(choices.getByRole('link', { name: 'Done rearranging' })).toBeVisible();
 	const list = page.getByRole('region', { name: 'Expenses', exact: true });
 	const names = async () =>
 		(await list.getByRole('listitem').allInnerTexts()).map((text) => text.trim());
@@ -535,12 +552,55 @@ test('categories are rearranged in Overview, and nothing else is', async ({ page
 	const after = [before[1], before[0], ...before.slice(2)];
 	await expect.poll(names).toEqual(after);
 	await expect(page.getByRole('button', { name: /card$/ })).toHaveCount(0);
-	await page.getByRole('link', { name: 'Done' }).click();
+	await page.getByRole('link', { name: 'Done', exact: true }).click();
 	const shown = page
 		.getByRole('region', { name: 'Categories' })
 		.getByRole('rowheader')
 		.getByRole('button');
 	await expect(shown.first()).toHaveText(before[1]);
+});
+
+test('the menu’s quick choices change any page at once, and the Display page follows', async ({
+	page
+}) => {
+	await signIn(page, max);
+	await page.goto('/overview');
+	await page.waitForLoadState('networkidle');
+	const choices = await openChoices(page);
+	const change = async (name: string) => {
+		const saved = page.waitForResponse((r) => r.request().method() === 'POST');
+		await choices.getByRole('switch', { name }).click();
+		expect((await saved).status()).toBe(200);
+	};
+	const chart = page.getByRole('heading', { name: /^Income and expenses, / });
+	const passed = page.getByRole('region', { name: 'Year passed' });
+	await expect(chart).toBeVisible();
+	await change('Charts');
+	await expect(chart).toBeHidden();
+	await expect(passed).toBeVisible();
+	await change('Additional stats');
+	await expect(passed).toBeHidden();
+	await expect(page).toHaveURL('/overview');
+	await checkOpenPage(page, 'Quick choices');
+
+	// They stay open on other pages, and Display shows what was chosen
+	await menu(page).getByRole('link', { name: 'Display' }).click();
+	const form = page.getByRole('main');
+	await expect(form.getByRole('switch', { name: 'Charts' })).not.toBeChecked();
+	await change('Charts');
+	await expect(form.getByRole('switch', { name: 'Charts' })).toBeChecked();
+	// The phone's own settings aren't offered here, and saving keeps them
+	await expect(form.getByRole('switch', { name: 'Rearrange button' })).toBeHidden();
+	await expect(form.getByRole('switch', { name: 'Count Reimbursable switch' })).toBeHidden();
+	await expect(form.getByRole('combobox', { name: 'Show expenses as' })).toBeHidden();
+	await form.getByRole('switch', { name: 'Additional stats' }).click();
+	await form.getByRole('button', { name: 'Save' }).click();
+	await expect(form.getByRole('status')).toHaveText('Saved.');
+	await expect(choices.getByRole('switch', { name: 'Additional stats' })).toBeChecked();
+	await expect(choices.getByRole('switch', { name: 'Charts' })).toBeChecked();
+	await page.setViewportSize({ width: 800, height: 800 });
+	await expect(form.getByRole('switch', { name: 'Rearrange button' })).toBeChecked();
+	await expect(form.getByRole('switch', { name: 'Count Reimbursable switch' })).toBeChecked();
 });
 
 test('Shift+N adds, but not while typing', async ({ page }) => {

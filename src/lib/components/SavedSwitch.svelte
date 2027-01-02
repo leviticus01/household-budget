@@ -12,7 +12,7 @@
 		action: string;
 		name: string;
 		label: string;
-		help: string;
+		help?: string;
 		/** The button that saves it without JavaScript. */
 		buttonText: string;
 		checked: boolean;

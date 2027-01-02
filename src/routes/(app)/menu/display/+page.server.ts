@@ -8,7 +8,12 @@ import {
 	listPageSections,
 	listYearSections
 } from '#lib/server/services/page-sections.ts';
-import { getPreferences, saveDisplay } from '#lib/server/services/preferences.ts';
+import {
+	getPreferences,
+	saveCountReimbursable,
+	saveDisplay,
+	saveQuickSwitch
+} from '#lib/server/services/preferences.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => {
@@ -23,7 +28,20 @@ export const load: PageServerLoad = ({ locals }) => {
 };
 
 export const actions = {
-	default: async ({ request, locals }) => {
+	// From the desktop's menu, which is on every page
+	quick: async ({ request, locals, url }) => {
+		if (!locals.user) redirect(303, '/login');
+		const name = url.searchParams.get('switch') ?? '';
+		const isOn = (await request.formData()).has(name);
+		return saveQuickSwitch(db, locals.user.id, name, isOn) ? {} : fail(400, {});
+	},
+	countReimbursable: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+		const form = await request.formData();
+		saveCountReimbursable(db, locals.user.id, form.has('countReimbursable'));
+		return {};
+	},
+	save: async ({ request, locals }) => {
 		if (!locals.user) redirect(303, '/login');
 		const form = await request.formData();
 		const saved = saveDisplay(db, locals.user.id, {

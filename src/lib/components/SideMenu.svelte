@@ -3,9 +3,22 @@
 	import { page } from '$app/state';
 	import { tabOf, type Tab } from '#lib/tab-memory.ts';
 	import { userGuideUrl } from '#lib/user-guide.ts';
+	import type { Preferences } from '#lib/domain/preferences.ts';
+	import QuickDisplay from './QuickDisplay.svelte';
 	import type { Places } from './tab-places.svelte.ts';
 
-	let { places, version }: { places: Places; version: string } = $props();
+	interface Props {
+		places: Places;
+		version: string;
+		preferences: Preferences;
+	}
+
+	let { places, version, preferences }: Props = $props();
+
+	const uid = $props.id();
+	const DISPLAY = resolve('/(app)/menu/display');
+	/** Stays as it is while pages change. */
+	let isDisplayOpen = $state(false);
 
 	interface Item {
 		name: string;
@@ -38,7 +51,7 @@
 			title: 'Settings',
 			id: 'menu-settings',
 			items: [
-				{ name: 'Display', path: resolve('/(app)/menu/display') },
+				{ name: 'Display', path: DISPLAY },
 				{ name: 'User', path: resolve('/(app)/menu/user') }
 			]
 		}
@@ -75,7 +88,7 @@
 			</p>
 			<ul aria-labelledby={id} class="flex flex-col gap-0.5">
 				{#each items as { name, path } (path)}
-					<li>
+					<li class="relative">
 						<a
 							href={hrefOf(path)}
 							aria-current={currentOf(path)}
@@ -83,6 +96,33 @@
 						>
 							{name}
 						</a>
+						{#if path === DISPLAY}
+							<!-- Beside the link, because a button can't be inside one -->
+							<button
+								type="button"
+								aria-expanded={isDisplayOpen}
+								aria-controls={isDisplayOpen ? `${uid}-display` : undefined}
+								aria-label="Quick display choices"
+								onclick={() => (isDisplayOpen = !isDisplayOpen)}
+								class="absolute top-0 right-0 flex size-9 items-center justify-center rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700"
+							>
+								<svg
+									viewBox="0 0 24 24"
+									class={['size-4 transition-transform', isDisplayOpen && 'rotate-180']}
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M6 9l6 6l6-6" />
+								</svg>
+							</button>
+							{#if isDisplayOpen}
+								<div id="{uid}-display"><QuickDisplay {preferences} {places} /></div>
+							{/if}
+						{/if}
 					</li>
 				{/each}
 			</ul>

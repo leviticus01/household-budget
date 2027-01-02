@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { formatMonth, monthText } from '#lib/domain/dates.ts';
 	import {
@@ -18,7 +17,6 @@
 		type MonthRow,
 		type MonthSummary
 	} from '#lib/domain/month.ts';
-	import { isReimbursable } from '#lib/domain/transactions.ts';
 	import type { YearFigures, YearSummary } from '#lib/domain/year.ts';
 	import ProgressBar from './ProgressBar.svelte';
 	import { cardClass } from './styles.ts';
@@ -38,8 +36,6 @@
 		expectedYear?: YearSummary;
 		/** Whether to show each category's share of the month's income. */
 		showShare: boolean;
-		/** Goes under the last Reimbursable category. */
-		reimbursableSwitch?: Snippet;
 	}
 
 	let {
@@ -52,8 +48,7 @@
 		yearSummary,
 		expected,
 		expectedYear,
-		showShare,
-		reimbursableSwitch
+		showShare
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -153,9 +148,6 @@
 		return all.filter(({ list, lines }) => lines.length > 0 || list === 'expenses');
 	});
 
-	const lastReimbursableId = $derived(
-		yearSummary.uncounted.findLast((r) => isReimbursable(r.category))?.category.id
-	);
 	const incomeCents = $derived(summary.incomeTotals.actualCents);
 	const columnCount = $derived(8 + (showShare ? 1 : 0) + (expected ? 1 : 0));
 
@@ -446,13 +438,6 @@
 				</tr>
 				{#each lines as item (item.id)}
 					{@render line(list, item)}
-					{#if item.id === lastReimbursableId && reimbursableSwitch}
-						<tr>
-							<td colspan={columnCount} class="px-3 pt-1 pb-3">
-								<div class="max-w-md pl-4 text-sm">{@render reimbursableSwitch()}</div>
-							</td>
-						</tr>
-					{/if}
 				{/each}
 				{#if total}{@render line(list, total)}{/if}
 			</tbody>

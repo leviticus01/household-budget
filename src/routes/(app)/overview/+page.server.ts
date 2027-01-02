@@ -40,7 +40,7 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	const period = readPeriod(url.searchParams, current);
 	const { year } = period;
 	const years = new Set([...listYearsInUse(db), current.year, year]);
-	const { showExpected, showRearrange } = getPreferences(db, userId);
+	const { showExpected } = getPreferences(db, userId);
 
 	return {
 		month: monthText(period),
@@ -66,7 +66,7 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		/** Whether the running total's starting balance is being entered. */
 		isEditingStart: url.searchParams.has('start'),
 		/** Whether categories are being put in a different order. */
-		isArranging: url.searchParams.has('arrange') && showRearrange
+		isArranging: url.searchParams.has('arrange')
 	};
 };
 

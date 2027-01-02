@@ -1,5 +1,9 @@
 import { beforeEach, expect, it } from 'vitest';
-import { DEFAULT_PREFERENCES, SHOW_SWITCH_NAMES } from '../../domain/preferences.ts';
+import {
+	countsReimbursable,
+	DEFAULT_PREFERENCES,
+	SHOW_SWITCH_NAMES
+} from '../../domain/preferences.ts';
 import { users } from '../db/schema.ts';
 import { useTestDatabase } from '../test-db.ts';
 import { listOpenSections, listOpenYearSections } from './page-sections.ts';
@@ -7,6 +11,7 @@ import {
 	getPreferences,
 	saveCountReimbursable,
 	saveDisplay,
+	saveQuickSwitch,
 	type DisplayInput
 } from './preferences.ts';
 
@@ -88,6 +93,31 @@ it('saves whether Reimbursable counts without changing the display, and the othe
 		countReimbursable: true,
 		showExpected: false
 	});
+});
+
+it('shows the phone’s switch again when Reimbursable stops counting, and not otherwise', () => {
+	saveDisplay(context.db, alex, { ...CHOSEN, showReimbursableSwitch: false });
+	saveCountReimbursable(context.db, alex, true);
+	expect(getPreferences(context.db, alex).showReimbursableSwitch).toBe(false);
+	saveCountReimbursable(context.db, alex, false);
+	const saved = getPreferences(context.db, alex);
+	expect(saved.showReimbursableSwitch).toBe(true);
+	expect(countsReimbursable(saved)).toBe(false);
+});
+
+it('saves one quick switch without changing anything else', () => {
+	expect(saveQuickSwitch(context.db, sam, 'showCharts', false)).toBe(true);
+	expect(getPreferences(context.db, sam)).toEqual({ ...DEFAULT_PREFERENCES, showCharts: false });
+	saveDisplay(context.db, alex, CHOSEN);
+	const before = getPreferences(context.db, alex);
+	expect(saveQuickSwitch(context.db, alex, 'showAddedBy', !before.showAddedBy)).toBe(true);
+	expect(getPreferences(context.db, alex)).toEqual({
+		...before,
+		showAddedBy: !before.showAddedBy
+	});
+	for (const name of ['', 'theme', 'showRearrange', 'toString']) {
+		expect(saveQuickSwitch(context.db, alex, name, true)).toBe(false);
+	}
 });
 
 it.each([

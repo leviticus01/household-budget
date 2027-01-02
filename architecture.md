@@ -249,7 +249,9 @@ Known effect of day-based proration: large bills paid on the 1st, such as rent, 
 - Beside the table, or below it in a smaller window: the pie chart, the year chart and the accounts. Under it: a summary of the 12 months.
 - Expected figures have a column of their own while the person's switch is on.
 - The layout is fixed. Only categories can be rearranged, in the order the phone uses too.
-- Charts, Additional stats, Rearrange and Count Reimbursable apply to it. "Show expenses as" and which cards start open don't, because it always shows everything.
+- An arrow beside Display in the menu opens quick choices that work from any page, decided by the owner on 2027-01-01: switches for Charts, Additional stats, Added by and Count Reimbursable, each saved at once, and a button that starts rearranging. Overview has neither the Reimbursable switch nor a Rearrange button of its own, only Done while rearranging.
+- On desktop, the Display page leaves out "Show expenses as", the Rearrange button and the Count Reimbursable switch, which are for the phone's pages. Overview always shows every figure, and the other two are always in the menu. Saving there keeps the phone's choices.
+- The phone can hide its Count Reimbursable switch, and Reimbursable then always counts. Turning it off in the desktop's menu shows the phone's switch again, so that both have the same surplus.
 
 Transactions are added and edited in a panel on the right, decided by the owner on 2027-01-01. Add opens it over any screen, which stays where it is and shows the new figures after a save. The panel stays open, with what was typed, when the page changes. It asks before dropping changes, and asks there whether a new transaction is an expected one or paid back an expense. Save and add another keeps the date and account. Shift+N opens it too, chosen by the owner on 2027-01-01, except while typing in a field. It can't be switched off or changed, which WCAG 2.1.4 asks of shortcuts made of a letter, so it could go off by accident for someone who uses speech input.
 
